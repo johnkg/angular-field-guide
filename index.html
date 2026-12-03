@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Angular Field Guide</title>
+  <meta name="description" content="Visual Angular and AngularJS tips, tricks, commands and techniques from beginner to advanced, with step-through animations.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <button id="menu" class="icon-btn" type="button" aria-label="Lessons menu">☰</button>
+    <a class="brand" href="#/"><span class="logo" aria-hidden="true">ng</span> Field Guide</a>
+    <nav class="top-r">
+      <a href="#/lab">Visual Lab</a>
+      <button id="theme" class="chip" type="button">◐ Auto</button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" aria-label="Lessons">
+      <input id="search" type="search" placeholder="Search lessons  ( / )" autocomplete="off">
+      <div class="levels" role="group" aria-label="Level filter">
+        <button type="button" data-level="all">All</button>
+        <button type="button" data-level="b">Beginner</button>
+        <button type="button" data-level="i">Intermediate</button>
+        <button type="button" data-level="a">Advanced</button>
+      </div>
+      <nav id="nav"></nav>
+    </aside>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <div class="scrim" onclick="document.body.classList.remove('nav-open')"></div>
+
+  <!-- engine -->
+  <script src="js/core.js"></script>
+  <script src="js/player.js"></script>
+  <!-- visual primitives -->
+  <script src="js/visuals/tree.js"></script>
+  <script src="js/visuals/terminal.js"></script>
+  <script src="js/visuals/marbles.js"></script>
+  <script src="js/visuals/flow.js"></script>
+  <script src="js/visuals/timeline.js"></script>
+  <script src="js/lab.js"></script>
+  <!-- curriculum + lessons (add one script tag per written lesson, under its track) -->
+  <script src="lessons/manifest.js"></script>
+  <!-- lessons/ajs/*.js -->
+  <script src="lessons/ajs/ajs-if-show.js"></script>
+  <!-- lessons/ng/*.js -->
+  <script src="lessons/ng/ng-signals.js"></script>
+  <!-- lessons/cli/*.js -->
+  <script src="lessons/cli/cli-generate.js"></script>
+  <!-- lessons/rx/*.js -->
+  <script src="lessons/rx/rx-flattening.js"></script>
+  <!-- lessons/mig/*.js -->
+  <script src="lessons/mig/mig-templates.js"></script>
+  <!-- app shell (last) -->
+  <script src="js/app.js"></script>
+</body>
+</html>
