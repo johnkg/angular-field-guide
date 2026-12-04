@@ -31,7 +31,7 @@ AFG.lesson({
 
   gotcha: 'The mistake people actually make.',                       // html, optional
 
-  quiz: [                         // 3 per lesson; vary the correct index
+  quiz: [                         // 3 per lesson; vary the correct index. q, options and why are html
     { q: 'Question?', options: ['A', 'B', 'C', 'D'], answer: 1, why: 'Reason the answer is right.' }
   ]
 });

@@ -43,6 +43,12 @@ The check needs no install. It confirms that:
 
 CI runs the same check, and a failure blocks the deploy.
 
+To check new lesson files before adding their script tags, pass them as arguments (draft mode):
+
+```powershell
+node tools/check.js lessons/ng/ng-onpush.js lessons/ng/ng-zoneless.js
+```
+
 ## Deploy to GitHub Pages
 
 All paths are relative and routing uses the hash (`#/…`), so the site works at `https://<user>.github.io/<repo>/` with no config.
@@ -68,7 +74,18 @@ All paths are relative and routing uses the hash (`#/…`), so the site works at
 
    Docs, tools and notes are not published. Pull requests run the check only.
 
-Later updates are just commit and push. The live site refreshes about a minute after the workflow turns green.
+### Push an update
+
+Once the repository exists, every later update is the same three steps. Run the check first, so a red build never reaches `main`:
+
+```powershell
+node tools/check.js
+git add -A
+git commit -m "feat(lessons): add intermediate lessons"
+git push
+```
+
+The live site refreshes about a minute after the workflow turns green. If the page still shows old lessons, hard-refresh (Ctrl+F5): GitHub Pages caches files for about 10 minutes.
 
 ## Single-file build
 

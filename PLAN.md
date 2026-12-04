@@ -1,6 +1,6 @@
 # Angular Field Guide: Plan
 
-_Status 03/12/2026: scaffold and engine are built, and all 95 lessons are planned. No lessons are written yet._
+_Status 04/12/2026: phases 0–3 are done. All 31 Beginner and 33 Intermediate lessons are written and fact-checked, so 64 of 95 lessons are live. Advanced is next._
 
 ## 1. Goal
 
@@ -59,12 +59,12 @@ AFG.Player ── reduces each lane's steps into full states (each step only lis
 
 | Primitive | Status | Shows | Planned lessons |
 |---|---|---|---|
-| `flow` | built | Boxes and arrows: binding direction, digest loop, signal graph, injector tree, proxy | 25 |
-| `timeline` | built | Waterfall bars plus a cursor: lazy loading, @defer, hydration, interceptors, build time | 19 |
-| `tree` | built | DOM or component tree: ng-if vs ng-show, track, change-detection pulse, projection, forms badges | 16 |
+| `flow` | built | Boxes and arrows: binding direction, digest loop, signal graph, injector tree, proxy | 24 |
+| `timeline` | built | Waterfall bars plus a cursor: lazy loading, @defer, hydration, interceptors, build time | 20 |
+| `tree` | built | DOM or component tree: ng-if vs ng-show, track, change-detection pulse, projection, forms badges | 22 |
 | `marbles` | built | RxJS lanes plus a playhead; cancelled values struck out | 14 |
 | `terminal` | built | Typed CLI playback plus a generated-files panel | 13 |
-| `compare` | built (static) | Code tabs or side by side, for AngularJS vs Angular maps | 8 |
+| `compare` | built (static) | Code tabs or side by side, for AngularJS vs Angular maps | 2 |
 
 Research suggested some extra primitives. Each is folded into one that already exists:
 
@@ -115,9 +115,9 @@ High-value "gotcha" lessons for mixed and legacy codebases:
 | Phase | Scope | Done when |
 |---|---|---|
 | 0 ✅ | Scaffold, engine, 5 primitives, roadmap, Visual Lab | Page runs from `file://` and on a static server. No console errors. Works at phone width. |
-| 1 | **Pilot: 5 lessons, one per track.** `ajs-if-show`, `ng-signals`, `cli-generate`, `rx-flattening`, `mig-templates` | You review them; schema and look are locked |
-| 2 | All Beginner lessons (31) | Each has a Why, an animation, code, a quiz and a fact-check |
-| 3 | All Intermediate lessons (33) | Same |
+| 1 ✅ | **Pilot: 5 lessons, one per track.** `ajs-if-show`, `ng-signals`, `cli-generate`, `rx-flattening`, `mig-templates` | You review them; schema and look are locked |
+| 2 ✅ | All Beginner lessons (31) | Each has a Why, an animation, code, a quiz and a fact-check |
+| 3 ✅ | All Intermediate lessons (33) | Same |
 | 4 | All Advanced lessons (31) | Same |
 | 5 | Polish: full-text search over lesson content, glossary tooltips, quiz score, progress per track, accessibility pass, single-file artifact | Lighthouse a11y ≥ 95 |
 
@@ -135,12 +135,12 @@ Writing is done per track, so agents never edit the same files:
 |---|---|
 | Local | Open `index.html`, or `python -m http.server 8767` |
 | GitHub Pages | Push the folder to its own repo and set Pages Source to "GitHub Actions". `.github/workflows/deploy.yml` checks, stages and publishes only the site files (steps in `README.md`). |
-| IIS or a file share | Copy the folder as is (see `others/IIS-DEPLOYMENT-PLAYBOOK.md`). No rewrites needed. |
+| IIS or a file share | Copy the folder as is. No rewrites needed. |
 | One file | `node tools/build-artifact.js` writes `dist/angular-field-guide.html` (~95 KB) for a claude.ai artifact or email |
 
 ## 11. Open questions
 
-1. **Hybrid and zoneless:** confirm that ngUpgrade apps still need zone.js in v22 (lesson `mig-zoneless`).
+1. ~~**Hybrid and zoneless:** confirm that ngUpgrade apps still need zone.js in v22.~~ **Answered:** yes. Since v21, `UpgradeModule` and `downgradeModule(NgModule)` add zone change detection themselves (`@angular/upgrade@22` source), so zone.js must stay loaded. An undocumented `NoopNgZone` path exists; cover it in `mig-zoneless`.
 2. **Code style:** should Angular samples always use the newest style (signals, `@if`, `inject()`), or also show the older decorator style where teams still use it?
 3. **Pilot lessons:** are the five pilots in phase 1 the right ones?
 4. **Hosting:** a GitHub Pages repo, IIS, or a claude.ai artifact like the .NET guide?

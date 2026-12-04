@@ -47,6 +47,7 @@
     html: /(?<com><!--[\s\S]*?-->)|(?<ctl>@(?:if|else|for|switch|case|default|defer|placeholder|loading|error|empty|let)\b)|(?<interp>\{\{[\s\S]*?\}\})|(?<tag><\/?[A-Za-z][\w-]*|\/?>)|(?<ng>\*[\w]+|\[\(?[\w.-]+\)?\]|\([\w.-]+\)|ng-[\w-]+|#\w+)|(?<attr>[A-Za-z_:][\w:.-]*(?==))|(?<str>"[^"]*"|'[^']*')/g,
     sh: /(?<com>#[^\n]*)|(?<prompt>^[$>] )|(?<str>"[^"]*"|'[^']*')|(?<flag>--?[A-Za-z][\w-]*(?:=\S+)?)|(?<cmd>\b(?:ng|npm|npx|node|pnpm|yarn)\b)/gm
   };
+  RULES.json = /(?<attr>"(?:\\.|[^"\\])*"(?=\s*:))|(?<str>"(?:\\.|[^"\\])*")|(?<kw>\b(?:true|false|null)\b)|(?<num>-?\b\d+(?:\.\d+)?\b)/g;
   RULES.js = RULES.ts;
   AFG.highlight = function (src, lang) {
     const re = RULES[lang];

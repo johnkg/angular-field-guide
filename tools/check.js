@@ -30,6 +30,9 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((s) => !/^https?:|^\/\//.test(s));
 const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]).filter((s) => !/^https?:|^\/\//.test(s));
 for (const s of [...scripts, ...styles]) if (!fs.existsSync(path.join(root, s))) fail('index.html references missing file: ' + s);
+// draft mode: `node tools/check.js lessons/ajs/x.js ...` also checks lesson files not yet in index.html
+const drafts = process.argv.slice(2).map((p) => rel(path.resolve(p)));
+for (const d of drafts) if (!fs.existsSync(path.join(root, d))) fail('draft not found: ' + d); else if (!scripts.includes(d)) scripts.push(d);
 
 // 3. run everything except the DOM shell (app.js) in a sandbox and check the data
 const ctx = { console, setTimeout, clearTimeout };
@@ -46,7 +49,7 @@ if (AFG) {
   const loaded = new Set(scripts);
   for (const f of walk(path.join(root, 'lessons'))) {
     const r = rel(f);
-    if (/^lessons\/[^/]+\/[^/]+\.js$/.test(r) && !loaded.has(r)) fail('lesson file not loaded in index.html: ' + r);
+    if (!drafts.length && /^lessons\/[^/]+\/[^/]+\.js$/.test(r) && !loaded.has(r)) fail('lesson file not loaded in index.html: ' + r);
   }
   for (const [id, c] of Object.entries(AFG.content)) {
     const m = byId.get(id);
@@ -59,6 +62,20 @@ if (AFG) {
         if (!AFG.visuals[l.type]) fail('lesson "' + id + '" lane ' + n + ' uses unknown visual "' + l.type + '"');
         if (!Array.isArray(l.steps) || !l.steps.length) fail('lesson "' + id + '" lane ' + n + ' has no steps');
       });
+    }
+    // HTML fields: a raw "<" that is not one of our inline tags gets swallowed by the browser (write &lt;)
+    const ALLOWED = /^<\/?(code|b|i|em|strong|a|br|kbd|small|span)\b[^>]*>/i;
+    const htmlFields = [['lead', c.lead], ['why', c.why], ['gotcha', c.gotcha]]
+      .concat((c.tips || []).map((t, n) => ['tip ' + (n + 1), t]))
+      .concat((c.commands || []).map((x, n) => ['command ' + (n + 1) + ' why', x.why]))
+      .concat(((c.visual && c.visual.captions) || []).map((t, n) => ['caption ' + (n + 1), t]))
+      .concat(((c.visual && (c.visual.steps || (c.visual.lanes || []).flatMap((l) => l.steps))) || []).filter((s) => s && s.caption).map((s, n) => ['step caption ' + (n + 1), s.caption]))
+      .concat((c.quiz || []).flatMap((q, n) => [['quiz ' + (n + 1) + ' q', q.q], ['quiz ' + (n + 1) + ' why', q.why]].concat(q.options.map((o, k) => ['quiz ' + (n + 1) + ' option ' + (k + 1), o]))));
+    for (const [name, val] of htmlFields) {
+      if (typeof val !== 'string') continue;
+      for (let i = val.indexOf('<'); i !== -1; i = val.indexOf('<', i + 1)) {
+        if (!ALLOWED.test(val.slice(i))) { fail('lesson "' + id + '" ' + name + ': raw "<" near "' + val.slice(i, i + 24) + '" (escape as &lt;)'); break; }
+      }
     }
     (c.quiz || []).forEach((q, n) => {
       if (!(q.answer >= 0 && q.answer < q.options.length)) fail('lesson "' + id + '" quiz ' + (n + 1) + ' answer index out of range');

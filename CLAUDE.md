@@ -2,15 +2,9 @@
 
 ## Scope note
 
-This is a **personal learning project**. It is not related to `los-web` or `los-db`.
+This is a **personal learning project**, kept in its own repository.
 
-The conventions in `Claude/Code/CLAUDE.md` are for the work codebase and **do not apply here**. That covers:
-
-- ticket numbers like `[7139]`
-- the `JKG DD/MM/YYYY - AFG-xxxx` changelog format
-- "always ask for the Jira ticket number"
-
-No Jira ticket sits behind these changes, so there is no spec file in `specs/`. Write normal comments and don't ask for ticket numbers in this folder.
+Any ticket-based conventions from a parent workspace **do not apply here**: no ticket-number markers in code, no ticket changelog lines, no spec files, and no asking for ticket numbers. Write normal comments.
 
 ## What it is
 
@@ -30,7 +24,7 @@ A static, visual site of Angular (v22) and AngularJS (1.8.3) tips, tricks, comma
 | `lessons/manifest.js` | Tracks and all planned lessons: `{ id, track, level b/i/a, title, since, visual, what, idea }`. Array order is reading order. |
 | `lessons/_template.js` | Lesson content schema. Not loaded. |
 | `tools/build-artifact.js` | Inlines everything into `dist/angular-field-guide.html` |
-| `tools/check.js` | Pre-deploy check, also run in CI. Checks JS syntax, that script and link targets exist, and that lessons match the manifest (loaded, known visual, why, quiz answer index). |
+| `tools/check.js` | Pre-deploy check, also run in CI. Checks JS syntax, that script and link targets exist, and that lessons match the manifest (loaded, known visual, why, quiz answer index). Draft mode: `node tools/check.js lessons/<track>/<id>.js ...` also checks lesson files not yet in `index.html` (writers use this). |
 
 There is no build step and there are no dependencies. The only external resource is Google Fonts, with system fallbacks.
 
@@ -53,6 +47,18 @@ There is no build step and there are no dependencies. The only external resource
   - lesson specs take the manifest's `visual`
 - **Lanes** must always set `type`.
 - **`AFG.h()` flattens nested child arrays,** so `map(() => [dt, dd])` is fine.
+- **Highlighter languages:** `ts`/`js`, `html`, `sh`, `json`.
+- **Meter tones:** `good`, `bad`, `warn`.
+- **Quiz fields are HTML:** quiz `q`, `options` and `why` are all HTML, so escape `<` as `&lt;`.
+- **Grid overflow:** lesson grids use `minmax(0,1fr)` with `min-width:0` children. Without that, a long code line widens the page at phone width. Inline `<code>` (outside `<pre>`) and quiz options wrap anywhere for the same reason.
+- **`compare` is not a playable visual.** A lesson whose manifest says `compare` must give every lane a `type`; better, set the manifest `visual` to the primitive the lesson uses.
+- **Engine wishes from the writers** (not built yet):
+  - marbles: subscribe/unsubscribe markers on a lane, and stacked same-tick marbles (for `of()`, replay)
+  - terminal: a diff view (+/- lines) and a label on the file panel
+  - timeline: a bar note placed inside the bar, and a fixed vertical "limit" marker separate from the cursor (budgets)
+  - marbles: a marked wait/delay span on a lane (retry backoff)
+  - flow: a smaller font or auto-fit when two flow lanes sit side by side (labels are cut to ~15 chars; tiny on phones)
+  - tree: a FLIP move animation for keyed rows that change position (projection), and an owner colour per row (AngularJS vs Angular in hybrid trees; `onpush` violet is reused today)
 
 ## Content rules (staple)
 

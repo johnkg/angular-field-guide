@@ -42,6 +42,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--f-bo
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 code,pre,kbd{font-family:var(--f-mono)}
+:not(pre)>code{overflow-wrap:anywhere}
 p code,li code,dd code,h2 code,.pl-cap code{font-size:.86em;background:var(--code-bg);padding:.1em .35em;border-radius:5px;overflow-wrap:anywhere}
 button{font:inherit;color:inherit}
 .muted{color:var(--muted)}
@@ -128,7 +129,10 @@ h3{font:700 1.05rem/1.3 var(--f-display);margin:0}
 .prim small{font:500 .74rem var(--f-mono);color:var(--accent)}
 
 /* lesson */
-.lesson{max-width:900px;padding-top:32px;display:grid;gap:18px}
+.lesson{max-width:900px;padding-top:32px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+/* grid children default to min-width:auto, so one long code line would widen the page */
+.lesson>*,.block>*,.cmds>*,.cmp-panes>*{min-width:0}
+.block{grid-template-columns:minmax(0,1fr)}
 .crumb{margin:0;font-size:.85rem;color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:8px}
 .lvl,.ver,.vis{font:600 .72rem/1 var(--f-mono);padding:5px 9px;border-radius:999px;border:1px solid var(--line)}
@@ -172,7 +176,8 @@ h3{font:700 1.05rem/1.3 var(--f-display);margin:0}
 .cmp.side .cmp-tabs button{pointer-events:none;opacity:.5}
 
 /* quiz */
-.qz{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.qz{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr)}
+.qz-opt{overflow-wrap:anywhere;min-width:0}
 .qz-q{margin:0;font-weight:600}
 .qz-opts{display:grid;gap:6px}
 .qz-opt{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 12px;cursor:pointer}
@@ -191,7 +196,7 @@ h3{font:700 1.05rem/1.3 var(--f-display);margin:0}
 .pl-meters:empty{display:none}
 .meter{display:inline-flex;gap:6px;align-items:baseline;font-size:.78rem;color:var(--muted);background:var(--sunk);border-radius:999px;padding:3px 10px}
 .meter b{font:700 .9rem var(--f-mono);color:var(--ink)}
-.meter[data-tone="bad"] b{color:var(--bad)}.meter[data-tone="good"] b{color:var(--good)}
+.meter[data-tone="bad"] b{color:var(--bad)}.meter[data-tone="good"] b{color:var(--good)}.meter[data-tone="warn"] b{color:var(--warn)}
 .meter.bump{animation:bump .5s var(--ease)}
 @keyframes bump{30%{transform:scale(1.15);background:var(--accent-soft)}}
 .pl-body{min-width:0;flex:1}
@@ -306,7 +311,7 @@ h3{font:700 1.05rem/1.3 var(--f-display);margin:0}
 .tl-bar i{font:normal 600 .66rem var(--f-mono);color:var(--ink);white-space:nowrap;position:absolute;left:calc(100% + 6px)}
 .tl-bar.k-js{background:var(--accent)}.tl-bar.k-css{background:var(--violet)}.tl-bar.k-net{background:var(--teal)}
 .tl-bar.k-render{background:var(--good)}.tl-bar.k-defer{background:var(--warn)}.tl-bar.k-hydrate{background:var(--violet)}
-.tl-bar.k-idle{background:var(--line)}.tl-bar.k-bad{background:var(--bad)}
+.tl-bar.k-idle{background:var(--muted);opacity:.45}.tl-bar.k-bad{background:var(--bad)}
 .tl-cursor{position:absolute;top:0;bottom:18px;width:2px;background:var(--ink);opacity:.6;transition:left var(--dur) var(--ease)}
 .tl-axis{position:absolute;left:var(--tl-name);right:0;bottom:0;height:16px;font:.66rem var(--f-mono);color:var(--muted)}
 .tl-axis span{position:absolute;transform:translateX(-50%)}

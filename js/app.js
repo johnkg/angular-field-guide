@@ -165,8 +165,8 @@
       const opts = q.options.map((o, oi) => h('button', { type: 'button', class: 'qz-opt', onclick: () => {
         opts.forEach((b, k) => { b.disabled = true; b.classList.toggle('right', k === q.answer); b.classList.toggle('wrong', k === oi && oi !== q.answer); });
         why.hidden = false;
-      } }, o));
-      box.append(h('div', { class: 'qz' }, h('p', { class: 'qz-q' }, (qi + 1) + '. ' + q.q), h('div', { class: 'qz-opts' }, opts), why));
+      }, html: o }));
+      box.append(h('div', { class: 'qz' }, h('p', { class: 'qz-q', html: (qi + 1) + '. ' + q.q }), h('div', { class: 'qz-opts' }, opts), why));
     });
     return box;
   }
