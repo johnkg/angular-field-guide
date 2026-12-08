@@ -59,6 +59,9 @@ There is no build step and there are no dependencies. The only external resource
   - marbles: a marked wait/delay span on a lane (retry backoff)
   - flow: a smaller font or auto-fit when two flow lanes sit side by side (labels are cut to ~15 chars; tiny on phones)
   - tree: a FLIP move animation for keyed rows that change position (projection), and an owner colour per row (AngularJS vs Angular in hybrid trees; `onpush` violet is reused today)
+  - timeline: a per-step axis subtitle, notes that don't collide with the next bar, and a stacked/segmented bar (several costs in one bar with a total; faked today with bars laid end to end)
+  - timeline: stack lanes vertically when three sit side by side (narrow at ~900–1000px)
+  - terminal: a "deleted file" marker in the file panel (today a DELETE just makes the file vanish)
 
 ## Content rules (staple)
 

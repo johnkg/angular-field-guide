@@ -1,6 +1,6 @@
 # Angular Field Guide: Plan
 
-_Status 04/12/2026: phases 0–3 are done. All 31 Beginner and 33 Intermediate lessons are written and fact-checked, so 64 of 95 lessons are live. Advanced is next._
+_Status 07/12/2026: phases 0–4 are done. All 95 lessons (31 Beginner, 33 Intermediate, 31 Advanced) are written and fact-checked, and all are live. Polish (phase 5) is next._
 
 ## 1. Goal
 
@@ -59,12 +59,12 @@ AFG.Player ── reduces each lane's steps into full states (each step only lis
 
 | Primitive | Status | Shows | Planned lessons |
 |---|---|---|---|
-| `flow` | built | Boxes and arrows: binding direction, digest loop, signal graph, injector tree, proxy | 24 |
+| `flow` | built | Boxes and arrows: binding direction, digest loop, signal graph, injector tree, proxy | 25 |
 | `timeline` | built | Waterfall bars plus a cursor: lazy loading, @defer, hydration, interceptors, build time | 20 |
-| `tree` | built | DOM or component tree: ng-if vs ng-show, track, change-detection pulse, projection, forms badges | 22 |
+| `tree` | built | DOM or component tree: ng-if vs ng-show, track, change-detection pulse, projection, forms badges | 23 |
 | `marbles` | built | RxJS lanes plus a playhead; cancelled values struck out | 14 |
 | `terminal` | built | Typed CLI playback plus a generated-files panel | 13 |
-| `compare` | built (static) | Code tabs or side by side, for AngularJS vs Angular maps | 2 |
+| `compare` | built (static) | Code tabs or side by side, for AngularJS vs Angular maps | 0 (code tabs only; no lesson plays it) |
 
 Research suggested some extra primitives. Each is folded into one that already exists:
 
@@ -118,7 +118,7 @@ High-value "gotcha" lessons for mixed and legacy codebases:
 | 1 ✅ | **Pilot: 5 lessons, one per track.** `ajs-if-show`, `ng-signals`, `cli-generate`, `rx-flattening`, `mig-templates` | You review them; schema and look are locked |
 | 2 ✅ | All Beginner lessons (31) | Each has a Why, an animation, code, a quiz and a fact-check |
 | 3 ✅ | All Intermediate lessons (33) | Same |
-| 4 | All Advanced lessons (31) | Same |
+| 4 ✅ | All Advanced lessons (31) | Same |
 | 5 | Polish: full-text search over lesson content, glossary tooltips, quiz score, progress per track, accessibility pass, single-file artifact | Lighthouse a11y ≥ 95 |
 
 ## 9. Writing lessons with subagents (from phase 2)

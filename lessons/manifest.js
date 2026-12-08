@@ -24,12 +24,12 @@ AFG.plan({
     { id: 'ajs-component', track: 'ajs', level: 'i', title: '.component() & lifecycle hooks', since: '1.5 · hooks 1.5.3', visual: 'timeline', what: '1.5+ component style with $onInit, $onChanges, $onDestroy.', idea: 'Lifecycle timeline next to the Angular equivalent.' },
     { id: 'ajs-di', track: 'ajs', level: 'i', title: 'service / factory / provider + $inject', visual: 'flow', what: 'The three recipes and why minification breaks implicit DI.', idea: 'Minify toggle: implicit annotation breaks, graph edge snaps.' },
     { id: 'ajs-http', track: 'ajs', level: 'i', title: '$q & $http interceptors', visual: 'timeline', what: 'Promises and the interceptor pipeline.', idea: 'Request walks down the interceptor stack and back.' },
-    { id: 'ajs-one-time', track: 'ajs', level: 'a', title: 'One-time binding ::', visual: 'tree', what: 'Cutting watchers for values that never change.', idea: 'Watcher meter drops after the first stable digest.' },
+    { id: 'ajs-one-time', track: 'ajs', level: 'a', title: 'One-time binding ::', since: '1.3', visual: 'tree', what: 'Cutting watchers for values that never change.', idea: 'Watcher meter drops after the first stable digest.' },
     { id: 'ajs-infdig', track: 'ajs', level: 'a', title: '10 $digest() iterations reached', visual: 'flow', what: 'Why the infinite digest error happens and how to fix it.', idea: 'Loop spins, counter turns red at 10.' },
     { id: 'ajs-dot-rule', track: 'ajs', level: 'a', title: 'The dot rule', visual: 'flow', what: 'Prototypal scope inheritance and the shadowing bug.', idea: 'Child scope writes a primitive and shadows the parent.' },
-    { id: 'ajs-perf', track: 'ajs', level: 'a', title: 'Performance switches', visual: 'timeline', what: 'debugInfoEnabled(false), useApplyAsync, ng-strict-di.', idea: 'Digest count and timing bars before vs after.' },
+    { id: 'ajs-perf', track: 'ajs', level: 'a', title: 'Performance switches', since: '1.3 · comment/class switches 1.5.9', visual: 'timeline', what: 'debugInfoEnabled(false), useApplyAsync, ng-strict-di.', idea: 'Digest count and timing bars before vs after.' },
     { id: 'ajs-leaks', track: 'ajs', level: 'a', title: 'Leaks & $destroy', visual: 'tree', what: 'Deregistering watchers and listeners.', idea: 'Node removed but watcher meter stays up; the fix drops it.' },
-    { id: 'ajs-security', track: 'ajs', level: 'a', title: 'Security after end of life', visual: 'compare', what: '$sce, ng-bind-html, ng-csp, and the risk of no patches.', idea: 'Unsafe vs sanitised HTML render.' },
+    { id: 'ajs-security', track: 'ajs', level: 'a', title: 'Security after end of life', visual: 'tree', what: '$sce, ng-bind-html, ng-csp, and the risk of no patches.', idea: 'Unsafe vs sanitised HTML render.' },
 
     /* ---------- Modern Angular ---------- */
     { id: 'ng-standalone', track: 'ng', level: 'b', title: 'Standalone components', since: 'v14 · default v19', visual: 'flow', what: 'Components that import what they use, no NgModule.', idea: 'NgModule box dissolves; imports move onto the component.' },
@@ -49,11 +49,11 @@ AFG.plan({
     { id: 'ng-projection', track: 'ng', level: 'i', title: 'Content projection', visual: 'tree', what: 'ng-content slots and select.', idea: 'Projected nodes move into their slots in the DOM tree.' },
     { id: 'ng-ssr', track: 'ng', level: 'a', title: 'SSR, hydration & event replay', since: 'v17 · replay v19', visual: 'timeline', what: 'Server-rendered HTML that becomes interactive without a flash.', idea: 'Server HTML paints; clicks queue, then replay after hydration.' },
     { id: 'ng-incremental-hydration', track: 'ng', level: 'a', title: 'Incremental hydration', since: 'stable v20 · default v22', visual: 'timeline', what: 'Hydrating parts of the page only when needed.', idea: 'Islands hydrate on their own trigger.' },
-    { id: 'ng-queries', track: 'ng', level: 'a', title: 'viewChild() & contentChildren()', since: 'v17.2', visual: 'tree', what: 'Signal queries for elements and child components.', idea: 'Query result updates as the DOM changes.' },
+    { id: 'ng-queries', track: 'ng', level: 'a', title: 'viewChild() & contentChildren()', since: 'v17.2 · stable v19', visual: 'tree', what: 'Signal queries for elements and child components.', idea: 'Query result updates as the DOM changes.' },
     { id: 'ng-host-directives', track: 'ng', level: 'a', title: 'hostDirectives', since: 'v15', visual: 'tree', what: 'Composing behaviour onto a component from directives.', idea: 'Behaviours stack onto the host node.' },
     { id: 'ng-debounced', track: 'ng', level: 'a', title: 'debounced()', since: 'v22 experimental', visual: 'timeline', what: 'Debouncing a signal without RxJS.', idea: 'Raw input ticks vs the debounced value lane.' },
-    { id: 'ng-perf', track: 'ng', level: 'a', title: 'Perf toolkit: NgOptimizedImage & profiler', since: 'v15+', visual: 'timeline', what: 'Image loading and finding slow change detection.', idea: 'LCP waterfall before/after; profiler bars.' },
-    { id: 'ng-aria', track: 'ng', level: 'a', title: 'Angular Aria', since: 'stable v22', visual: 'tree', what: 'Accessible headless patterns.', idea: 'ARIA attributes and keyboard focus path on the tree.' },
+    { id: 'ng-perf', track: 'ng', level: 'a', title: 'Perf toolkit: NgOptimizedImage & profiler', since: 'v15 · profiling v21', visual: 'timeline', what: 'Image loading and finding slow change detection.', idea: 'LCP waterfall before/after; profiler bars.' },
+    { id: 'ng-aria', track: 'ng', level: 'a', title: 'Angular Aria', since: 'preview v21 · stable v22', visual: 'tree', what: 'Accessible headless patterns.', idea: 'ARIA attributes and keyboard focus path on the tree.' },
     { id: 'ng-testing', track: 'ng', level: 'a', title: 'Testing: TestBed, harnesses, zoneless', since: 'Vitest default v21', visual: 'terminal', what: 'Component tests that match how the app really runs.', idea: 'Test run playback, fail → fix → pass.' },
 
     /* ---------- CLI ---------- */
@@ -70,10 +70,10 @@ AFG.plan({
     { id: 'cli-proxy', track: 'cli', level: 'i', title: 'proxy.conf', visual: 'flow', what: 'Calling a local API without CORS pain.', idea: '/api request arrows through the proxy.' },
     { id: 'cli-lint-e2e', track: 'cli', level: 'i', title: 'angular-eslint & ng e2e', visual: 'terminal', what: 'Linting and end-to-end test setup.', idea: 'Playback of lint errors and fixes.' },
     { id: 'cli-vitest-migrate', track: 'cli', level: 'a', title: 'Karma → Vitest', since: 'v21 · migration v22', visual: 'terminal', what: 'Moving an existing test suite to Vitest.', idea: 'Spec diff and run playback.' },
-    { id: 'cli-mcp', track: 'cli', level: 'a', title: 'ng mcp (CLI MCP server)', since: '≈v20.1 · tools changed v22', visual: 'terminal', what: 'Letting AI tools query your workspace through the CLI.', idea: 'Agent-calls-tool playback.' },
+    { id: 'cli-mcp', track: 'cli', level: 'a', title: 'ng mcp (CLI MCP server)', since: 'v20.1 · tools changed v22', visual: 'terminal', what: 'Letting AI tools query your workspace through the CLI.', idea: 'Agent-calls-tool playback.' },
     { id: 'cli-render-modes', track: 'cli', level: 'a', title: 'Render modes & SSG', since: 'v19 · stable v20', visual: 'timeline', what: 'Per-route server, prerender or client rendering.', idea: 'Per-route lane: build time vs request time vs client.' },
     { id: 'cli-schematics', track: 'cli', level: 'a', title: 'Custom schematics & builders', visual: 'terminal', what: 'Automating your own code generation.', idea: 'Playback plus tree diff.' },
-    { id: 'cli-libraries', track: 'cli', level: 'a', title: 'Libraries & secondary entry points', visual: 'flow', what: 'ng-packagr libraries and tree-shakable entry points.', idea: 'Package graph.' },
+    { id: 'cli-libraries', track: 'cli', level: 'a', title: 'Libraries & secondary entry points', since: 'library builder v22.3', visual: 'flow', what: 'Library builds and tree-shakable entry points.', idea: 'Package graph.' },
     { id: 'cli-workspace', track: 'cli', level: 'a', title: 'Multi-project workspaces', visual: 'flow', what: 'Several apps and libs in one workspace.', idea: 'Project dependency graph.' },
 
     /* ---------- RxJS ---------- */
@@ -94,7 +94,7 @@ AFG.plan({
     { id: 'rx-custom-ops', track: 'rx', level: 'a', title: 'Custom operators', visual: 'marbles', what: 'Packaging a pipe() chain as one operator.', idea: 'Chain collapses into one box.' },
     { id: 'rx-schedulers', track: 'rx', level: 'a', title: 'Schedulers', visual: 'timeline', what: 'When work actually runs: sync, microtask, macrotask, frame.', idea: 'Task queue lanes.' },
     { id: 'rx-marble-tests', track: 'rx', level: 'a', title: 'TestScheduler marble tests', visual: 'terminal', what: 'Testing time-based streams in virtual time.', idea: 'Marble string → diagram → test run.' },
-    { id: 'rx-vs-resource', track: 'rx', level: 'a', title: 'RxJS vs rxResource / httpResource', visual: 'compare', what: 'The same feature built both ways.', idea: 'Side-by-side code and dependency graph.' },
+    { id: 'rx-vs-resource', track: 'rx', level: 'a', title: 'RxJS vs rxResource / httpResource', since: 'stable v22', visual: 'flow', what: 'The same feature built both ways.', idea: 'Side-by-side code and dependency graph.' },
     { id: 'rx-inner-errors', track: 'rx', level: 'a', title: 'Inner vs outer error handling', visual: 'marbles', what: 'Keeping the outer stream alive when an inner one fails.', idea: 'Outer stream survives vs dies.' },
 
     /* ---------- Migration ---------- */
@@ -110,10 +110,10 @@ AFG.plan({
     { id: 'mig-services', track: 'mig', level: 'i', title: 'Sharing services both ways', since: 'v2.2', visual: 'flow', what: 'Injecting AngularJS services in Angular and back.', idea: 'Two injectors bridged.' },
     { id: 'mig-routing', track: 'mig', level: 'i', title: 'Hybrid routing', since: 'v4 · LocationUpgradeModule v8', visual: 'flow', what: 'Two routers, one URL, setUpLocationSync.', idea: 'URL change fans out to both routers.' },
     { id: 'mig-digest-zone', track: 'mig', level: 'i', title: 'Digest ↔ zone bridge', since: 'v2.2', visual: 'flow', what: 'Why a change on one side may not render on the other.', idea: 'Change waits for the other side to tick.' },
-    { id: 'mig-elements', track: 'mig', level: 'a', title: 'Angular Elements in legacy pages', visual: 'tree', what: 'Dropping Angular components into any page as custom elements.', idea: 'Custom element mounts inside the old DOM.' },
-    { id: 'mig-hybrid-perf', track: 'mig', level: 'a', title: 'Hybrid performance', visual: 'timeline', what: 'downgradeModule and running work outside the zone.', idea: 'Digest + CD bars before/after.' },
-    { id: 'mig-zoneless', track: 'mig', level: 'a', title: 'Hybrid apps and zoneless', visual: 'tree', what: 'Why ngUpgrade apps keep zone.js until AngularJS is gone (verify).', idea: 'Zone-driven checks across both frameworks.' },
-    { id: 'mig-testing', track: 'mig', level: 'a', title: 'Testing hybrid apps', visual: 'terminal', what: 'Test setup when both frameworks are loaded.', idea: 'Test run playback.' },
+    { id: 'mig-elements', track: 'mig', level: 'a', title: 'Angular Elements in legacy pages', since: 'v6 · createApplication v15', visual: 'tree', what: 'Dropping Angular components into any page as custom elements.', idea: 'Custom element mounts inside the old DOM.' },
+    { id: 'mig-hybrid-perf', track: 'mig', level: 'a', title: 'Hybrid performance', since: 'propagateDigest v5', visual: 'timeline', what: 'downgradeModule and running work outside the zone.', idea: 'Digest + CD bars before/after.' },
+    { id: 'mig-zoneless', track: 'mig', level: 'a', title: 'Hybrid apps and zoneless', since: 'v21', visual: 'tree', what: 'Why ngUpgrade apps keep zone.js until AngularJS is gone.', idea: 'Zone-driven checks across both frameworks.' },
+    { id: 'mig-testing', track: 'mig', level: 'a', title: 'Testing hybrid apps', since: 'v8.1', visual: 'terminal', what: 'Test setup when both frameworks are loaded.', idea: 'Test run playback.' },
     { id: 'mig-remove', track: 'mig', level: 'a', title: 'Removing AngularJS', visual: 'timeline', what: 'Dropping @angular/upgrade and angular.js from the bundle.', idea: 'Bundle bar shrinks.' }
   ]
 });
