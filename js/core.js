@@ -66,7 +66,7 @@
   /* <pre> with highlight + copy button */
   AFG.codeBlock = function (src, lang) {
     const code = AFG.h('code', { class: 'lang-' + lang, html: AFG.highlight(src.replace(/^\n+|\s+$/g, ''), lang) });
-    const btn = AFG.h('button', { class: 'copy', type: 'button', 'aria-label': 'Copy code' }, 'Copy');
+    const btn = AFG.h('button', { class: 'copy', type: 'button', 'aria-live': 'polite' }, 'Copy');
     btn.addEventListener('click', () => {
       const done = () => { btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = 'Copy'), 1200); };
       if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(done, () => {});

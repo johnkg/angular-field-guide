@@ -1,46 +1,80 @@
-/* App shell: hash router (#/, #/lesson/<id>, #/lab), side nav with level filter + search, lesson renderer, theme, learned state. */
+/* App shell: hash router (#/, #/lesson/<id>, #/lab), side nav with level filter + full-text search, lesson renderer, quiz scores, progress, theme. */
 (function () {
   'use strict';
   const { h, LEVELS } = AFG;
   const $ = (s) => document.querySelector(s);
-  const main = $('#main'), nav = $('#nav'), search = $('#search');
+  const main = $('#main'), nav = $('#nav'), search = $('#search'), menu = $('#menu');
   const learned = new Set(AFG.store.get('learned', []));
+  const scores = AFG.store.get('quiz', {}); // id -> { right, total } of the last finished attempt
   let level = AFG.store.get('level', 'all');
   let query = '';
   let players = [];
+  let firstRoute = true;
 
   const trackOf = (id) => AFG.tracks.find((t) => t.id === id) || { name: id, short: id };
   const isReady = (m) => !!AFG.content[m.id];
   const lvlBadge = (l) => h('span', { class: 'lvl lvl-' + l }, LEVELS[l]);
   const verBadge = (v) => (v ? h('span', { class: 'ver' }, v) : null);
+  const status = h('p', { class: 'sr-only', role: 'status' });
+  search.after(status);
 
-  /* ---------- nav ---------- */
+  /* ---------- search: titles plus the full text of every lesson (prose, captions, quiz, code) ---------- */
+  const strip = (s) => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  let index = null;
+  function lessonText(m) {
+    const c = AFG.content[m.id] || {}, v = c.visual || {};
+    const steps = (v.lanes || [v]).map((l) => (l.steps || []).map((s) => s.caption));
+    return [m.title, m.what, m.since, m.idea, c.lead, c.why, c.gotcha, c.tips, (c.commands || []).map((x) => [x.cmd, x.why]), v.captions, steps,
+      (c.quiz || []).map((q) => [q.q, q.options, q.why]), (c.code || []).map((x) => x.src)].flat(Infinity).map(strip).join(' ').replace(/\s+/g, ' ');
+  }
+  function searchText(id) {
+    if (!index) index = new Map(AFG.manifest.map((m) => { const t = lessonText(m); return [m.id, { t, l: t.toLowerCase() }]; }));
+    return index.get(id);
+  }
+  const words = () => query.split(/\s+/).filter(Boolean);
   function matches(m) {
     if (level !== 'all' && m.level !== level) return false;
     if (!query) return true;
-    return (m.title + ' ' + (m.what || '') + ' ' + (m.since || '')).toLowerCase().includes(query);
+    const s = searchText(m.id).l;
+    return words().every((w) => s.includes(w));
   }
+  // context line when the hit is in the lesson body, not the title
+  function snippet(m) {
+    const title = m.title.toLowerCase(), w = words().find((x) => !title.includes(x));
+    if (!w) return null;
+    const { t, l } = searchText(m.id), at = l.indexOf(w);
+    const from = Math.max(0, at - 28), to = Math.min(t.length, at + w.length + 40);
+    return h('small', { class: 'nv-hit' }, from ? '…' : '', t.slice(from, at), h('mark', null, t.slice(at, at + w.length)), t.slice(at + w.length, to), to < t.length ? '…' : '');
+  }
+
+  /* ---------- nav ---------- */
   function buildNav(currentId) {
     nav.textContent = '';
     const cur = AFG.manifest.find((m) => m.id === currentId);
+    let shown = 0;
     AFG.tracks.forEach((t) => {
       const items = AFG.manifest.filter((m) => m.track === t.id && matches(m));
       if (!items.length) return;
+      shown += items.length;
+      const done = items.filter((m) => learned.has(m.id)).length;
       const det = h('details', { class: 'nv-track', open: !!query || (cur ? cur.track === t.id : false) },
-        h('summary', null, h('span', null, t.name), h('small', null, items.filter(isReady).length + '/' + items.length)));
+        h('summary', null, h('span', null, t.name), h('small', null, h('span', { 'aria-hidden': 'true' }, done + '/' + items.length), h('span', { class: 'sr-only' }, done + ' of ' + items.length + ' learned'))));
       ['b', 'i', 'a'].forEach((l) => {
         const lv = items.filter((m) => m.level === l);
         if (!lv.length) return;
         det.append(h('div', { class: 'nv-lvl' }, LEVELS[l]),
           h('ul', null, lv.map((m) => h('li', null, h('a', {
             href: '#/lesson/' + m.id,
+            'aria-current': m.id === currentId ? 'page' : null,
             class: (m.id === currentId ? 'on ' : '') + (isReady(m) ? 'ready' : 'planned') + (learned.has(m.id) ? ' done' : '')
-          }, m.title)))));
+          }, m.title, query ? snippet(m) : null)))));
       });
       nav.append(det);
     });
     if (!nav.children.length) nav.append(h('p', { class: 'nv-empty' }, 'No lessons match.'));
+    status.textContent = query ? (shown ? shown + (shown === 1 ? ' lesson matches' : ' lessons match') : 'No lessons match') : '';
   }
+  const currentId = () => (location.hash.match(/lesson\/([^/]+)/) || [])[1];
 
   /* ---------- views ---------- */
   function clear() { players.forEach((p) => p.destroy()); players = []; main.textContent = ''; window.scrollTo(0, 0); }
@@ -49,35 +83,51 @@
   function viewHome() {
     clear();
     document.title = 'Angular Field Guide';
-    const total = AFG.manifest.length, ready = AFG.manifest.filter(isReady).length;
+    const total = AFG.manifest.length;
+    const done = AFG.manifest.filter((m) => learned.has(m.id)).length;
+    const sc = Object.values(scores), right = sc.reduce((a, s) => a + s.right, 0), asked = sc.reduce((a, s) => a + s.total, 0);
+    const hasProgress = done || sc.length;
     main.append(
       h('header', { class: 'hero' },
         h('p', { class: 'eyebrow' }, 'Tips · tricks · commands · techniques'),
         h('h1', null, 'Angular ', h('span', { class: 'amp' }, '&'), ' AngularJS ', h('br'), 'Field Guide'),
         h('p', { class: 'lede' }, 'From your first binding to zoneless signals. Every lesson shows the difference with a step-through animation, then the code for both frameworks side by side.'),
         h('div', { class: 'stats' },
-          stat(total, 'lessons planned'), stat(ready, 'written'), stat(AFG.tracks.length, 'tracks'), stat(Object.keys(AFG.visuals).length, 'visual types'))),
+          stat(total, 'lessons'), stat(done, 'learned'), stat(asked ? right + '/' + asked : '—', 'quiz answers right'),
+          stat(AFG.tracks.length, 'tracks'), stat(Object.keys(AFG.visuals).length, 'visual types'))),
       h('section', { class: 'sec' }, h('h2', null, 'Roadmap'),
-        h('p', { class: 'muted' }, 'Each track runs beginner to advanced. Solid dots are written; hollow ones are planned.'),
-        board()),
+        h('p', { class: 'muted' }, 'Each track runs beginner to advanced. Green dots are lessons you marked learned. Progress and quiz scores stay in this browser.'),
+        board(),
+        hasProgress ? h('button', { type: 'button', class: 'chip reset', onclick: () => {
+          if (!confirm('Clear your learned marks and quiz scores in this browser?')) return;
+          learned.clear(); Object.keys(scores).forEach((k) => delete scores[k]);
+          AFG.store.set('learned', []); AFG.store.set('quiz', {});
+          viewHome();
+        } }, 'Reset progress') : null),
       h('section', { class: 'sec' }, h('h2', null, 'How a lesson is built'), anatomy()),
       h('section', { class: 'sec' }, h('h2', null, 'Visual types'),
         h('p', { class: 'muted' }, 'Lessons reuse a small set of animation primitives. Try them in the ', h('a', { href: '#/lab' }, 'Visual Lab'), '.'),
         h('div', { class: 'prims' }, (AFG.labDemos || []).map((d) => h('a', { class: 'prim', href: '#/lab/' + d.type },
           h('b', null, d.name), h('span', null, d.blurb), h('small', null, AFG.manifest.filter((m) => m.visual === d.type).length + ' lessons'))),
-        h('a', { class: 'prim', href: '#/lab/compare' }, h('b', null, 'Code compare'), h('span', null, 'AngularJS vs Angular tabs, or side by side. Used alone for map-style lessons.'),
-          h('small', null, AFG.manifest.filter((m) => m.visual === 'compare').length + ' lessons')))));
+        h('a', { class: 'prim', href: '#/lab/compare' }, h('b', null, 'Code compare'), h('span', null, 'AngularJS vs Angular tabs, or side by side. Every lesson shows its code this way.'),
+          h('small', null, 'all lessons')))));
     buildNav();
   }
   function stat(n, l) { return h('div', { class: 'stat' }, h('b', null, n), h('span', null, l)); }
   function board() {
-    return h('div', { class: 'board' }, AFG.tracks.map((t) => h('article', { class: 'bd-track' },
-      h('header', null, h('h3', null, t.name), h('p', null, t.blurb)),
-      h('div', { class: 'bd-cols' }, ['b', 'i', 'a'].map((l) => {
-        const ls = AFG.manifest.filter((m) => m.track === t.id && m.level === l);
-        return h('div', { class: 'bd-col' }, h('h4', null, LEVELS[l], h('small', null, ls.length)),
-          h('ul', null, ls.map((m) => h('li', null, h('a', { href: '#/lesson/' + m.id, class: isReady(m) ? 'ready' : 'planned' }, m.title)))));
-      })))));
+    return h('div', { class: 'board' }, AFG.tracks.map((t) => {
+      const all = AFG.manifest.filter((m) => m.track === t.id), done = all.filter((m) => learned.has(m.id)).length;
+      return h('article', { class: 'bd-track' },
+        h('header', null, h('h3', null, t.name), h('p', null, t.blurb),
+          h('div', { class: 'bd-prog' }, h('progress', { max: all.length, value: done, 'aria-label': t.name + ': ' + done + ' of ' + all.length + ' learned' }),
+            h('small', null, done + '/' + all.length + ' learned'))),
+        h('div', { class: 'bd-cols' }, ['b', 'i', 'a'].map((l) => {
+          const ls = all.filter((m) => m.level === l);
+          return h('div', { class: 'bd-col' }, h('h4', null, LEVELS[l], h('small', null, ls.length)),
+            h('ul', null, ls.map((m) => h('li', null, h('a', { href: '#/lesson/' + m.id, class: (isReady(m) ? 'ready' : 'planned') + (learned.has(m.id) ? ' done' : '') },
+              m.title, learned.has(m.id) ? h('span', { class: 'sr-only' }, ' (learned)') : null)))));
+        })));
+    }));
   }
   function anatomy() {
     const parts = [
@@ -86,7 +136,7 @@
       ['Code', 'AngularJS and modern Angular tabs, or side by side. Copy button on every block.'],
       ['Tips & commands', 'Short tricks and CLI commands, each with its own why.'],
       ['Gotcha', 'The mistake people actually make in real codebases.'],
-      ['Check', 'Three quick questions with the reason behind each answer.']
+      ['Check', 'Three quick questions with the reason behind each answer. Your last score is kept.']
     ];
     return h('ol', { class: 'anat' }, parts.map(([a, b], n) => h('li', null, h('span', null, String(n + 1).padStart(2, '0')), h('b', null, a), h('p', null, b))));
   }
@@ -128,46 +178,85 @@
       if (c.commands && c.commands.length) art.append(h('div', { class: 'block' }, h('h2', null, 'Commands'),
         h('dl', { class: 'cmds' }, c.commands.map((x) => [h('dt', null, AFG.codeBlock(x.cmd, 'sh')), h('dd', { html: '<b>Why</b>' + x.why })]))));
       if (c.gotcha) art.append(h('aside', { class: 'gotcha', html: '<b>Gotcha</b>' + c.gotcha }));
+      const terms = AFG.gloss ? AFG.gloss(art.querySelectorAll('.lede,.why,.tips,.cmds dd,.gotcha'), m.track) : null;
+      if (terms) art.append(terms);
       if (c.quiz && c.quiz.length) art.append(quiz(c.quiz, id));
-      const btn = h('button', { type: 'button', class: 'learn' + (learned.has(id) ? ' on' : ''), onclick: () => {
+      const btn = h('button', { type: 'button', class: 'learn' + (learned.has(id) ? ' on' : ''), 'aria-pressed': String(learned.has(id)), onclick: () => {
         learned.has(id) ? learned.delete(id) : learned.add(id);
         AFG.store.set('learned', [...learned]);
-        btn.classList.toggle('on'); btn.textContent = learned.has(id) ? '✓ Learned' : 'Mark learned';
+        btn.classList.toggle('on'); btn.setAttribute('aria-pressed', String(learned.has(id)));
+        btn.textContent = learned.has(id) ? '✓ Learned' : 'Mark learned';
         buildNav(id);
       } }, learned.has(id) ? '✓ Learned' : 'Mark learned');
       art.append(btn);
     }
     const idx = AFG.manifest.indexOf(m), prev = AFG.manifest[idx - 1], next = AFG.manifest[idx + 1];
-    art.append(h('nav', { class: 'pager' },
+    art.append(h('nav', { class: 'pager', 'aria-label': 'Previous and next lesson' },
       prev ? h('a', { href: '#/lesson/' + prev.id }, '← ', prev.title) : h('span'),
       next ? h('a', { href: '#/lesson/' + next.id }, next.title, ' →') : h('span')));
     buildNav(id);
   }
 
+  let uid = 0;
   function codeCompare(list) {
     if (list.length === 1) return AFG.codeBlock(list[0].src, list[0].lang);
-    const panes = list.map((x, n) => h('div', { class: 'cmp-pane', hidden: n > 0 }, h('div', { class: 'cmp-h' }, x.label), AFG.codeBlock(x.src, x.lang)));
-    const tabs = list.map((x, n) => h('button', { type: 'button', role: 'tab', class: n ? '' : 'on', onclick: () => {
-      tabs.forEach((b, k) => b.classList.toggle('on', k === n)); panes.forEach((p, k) => (p.hidden = k !== n && !wrap.classList.contains('side')));
-    } }, x.label));
+    const base = 'cmp' + ++uid;
+    const panes = list.map((x, n) => h('div', { class: 'cmp-pane', role: 'tabpanel', id: base + 'p' + n, 'aria-labelledby': base + 't' + n, hidden: n > 0 },
+      h('div', { class: 'cmp-h' }, x.label), AFG.codeBlock(x.src, x.lang)));
+    const select = (n, focus) => {
+      tabs.forEach((b, k) => { b.classList.toggle('on', k === n); b.setAttribute('aria-selected', String(k === n)); b.tabIndex = k === n ? 0 : -1; });
+      panes.forEach((p, k) => (p.hidden = k !== n && !wrap.classList.contains('side')));
+      if (focus) tabs[n].focus();
+    };
+    const tabs = list.map((x, n) => h('button', {
+      type: 'button', role: 'tab', id: base + 't' + n, 'aria-controls': base + 'p' + n, 'aria-selected': String(!n), tabindex: n ? '-1' : '0', class: n ? '' : 'on',
+      onclick: () => select(n),
+      onkeydown: (e) => {
+        const k = { ArrowRight: n + 1, ArrowLeft: n - 1, Home: 0, End: list.length - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault(); select((k + list.length) % list.length, true);
+      }
+    }, x.label));
     const side = h('label', { class: 'cmp-side' }, h('input', { type: 'checkbox', onchange: (e) => {
       wrap.classList.toggle('side', e.target.checked);
       panes.forEach((p, k) => (p.hidden = !e.target.checked && !tabs[k].classList.contains('on')));
     } }), ' Side by side');
-    const wrap = h('div', { class: 'cmp' }, h('div', { class: 'cmp-tabs', role: 'tablist' }, tabs, side), h('div', { class: 'cmp-panes' }, panes));
+    const wrap = h('div', { class: 'cmp' }, h('div', { class: 'cmp-tabs' }, h('div', { class: 'cmp-tl', role: 'tablist', 'aria-label': 'Code versions' }, tabs), side), h('div', { class: 'cmp-panes' }, panes));
     return wrap;
   }
 
   function quiz(qs, id) {
-    const box = h('div', { class: 'block quiz' }, h('h2', null, 'Check'));
+    const last = scores[id];
+    const box = h('div', { class: 'block quiz' }, h('div', { class: 'qz-head' }, h('h2', null, 'Check'),
+      last ? h('small', null, 'Last time: ' + last.right + ' of ' + last.total) : null));
+    const got = [];
+    const score = h('p', { class: 'qz-score', role: 'status' });
     qs.forEach((q, qi) => {
+      const res = h('p', { class: 'qz-res', 'aria-live': 'polite' });
       const why = h('p', { class: 'qz-why', hidden: true, html: '<b>Why</b>' + q.why });
       const opts = q.options.map((o, oi) => h('button', { type: 'button', class: 'qz-opt', onclick: () => {
-        opts.forEach((b, k) => { b.disabled = true; b.classList.toggle('right', k === q.answer); b.classList.toggle('wrong', k === oi && oi !== q.answer); });
+        if (got[qi] !== undefined) return;
+        got[qi] = oi === q.answer;
+        // aria-disabled, not disabled: keeps keyboard focus on the chosen answer
+        opts.forEach((b, k) => { b.setAttribute('aria-disabled', 'true'); b.classList.toggle('right', k === q.answer); b.classList.toggle('wrong', k === oi && oi !== q.answer); });
+        res.className = 'qz-res ' + (got[qi] ? 'ok' : 'no');
+        res.textContent = got[qi] ? '✓ Correct.' : '✗ Not quite. The right answer is marked in green.';
         why.hidden = false;
+        if (got.filter(() => true).length === qs.length) finish();
       }, html: o }));
-      box.append(h('div', { class: 'qz' }, h('p', { class: 'qz-q', html: (qi + 1) + '. ' + q.q }), h('div', { class: 'qz-opts' }, opts), why));
+      box.append(h('div', { class: 'qz' }, h('p', { class: 'qz-q', html: (qi + 1) + '. ' + q.q }),
+        h('div', { class: 'qz-opts', role: 'group', 'aria-label': 'Answers to question ' + (qi + 1) }, opts), res, why));
     });
+    function finish() {
+      const right = got.filter(Boolean).length;
+      scores[id] = { right, total: qs.length };
+      AFG.store.set('quiz', scores);
+      score.textContent = 'You got ' + right + ' of ' + qs.length + '. ';
+      score.append(h('button', { type: 'button', class: 'chip', onclick: () => {
+        const fresh = quiz(qs, id); box.replaceWith(fresh); fresh.querySelector('.qz-opt').focus();
+      } }, 'Try again'));
+    }
+    box.append(score);
     return box;
   }
 
@@ -194,25 +283,34 @@
     if (parts[0] === 'lesson' && parts[1]) viewLesson(decodeURIComponent(parts[1]));
     else if (parts[0] === 'lab') viewLab(parts[1]);
     else viewHome();
-    document.body.classList.remove('nav-open');
+    setNav(false);
+    // move focus to the new page so screen readers and keyboard users start at its top
+    if (!firstRoute && !(parts[0] === 'lab' && parts[1])) main.focus({ preventScroll: true });
+    firstRoute = false;
   }
 
   /* ---------- chrome ---------- */
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
   document.querySelectorAll('[data-level]').forEach((b) => {
-    b.classList.toggle('on', b.dataset.level === level);
-    b.addEventListener('click', () => {
-      level = b.dataset.level; AFG.store.set('level', level);
-      document.querySelectorAll('[data-level]').forEach((x) => x.classList.toggle('on', x === b));
-      buildNav((location.hash.match(/lesson\/([^/]+)/) || [])[1]);
-    });
+    const mark = () => document.querySelectorAll('[data-level]').forEach((x) => { x.classList.toggle('on', x.dataset.level === level); x.setAttribute('aria-pressed', String(x.dataset.level === level)); });
+    b.addEventListener('click', () => { level = b.dataset.level; AFG.store.set('level', level); mark(); buildNav(currentId()); });
+    mark();
   });
-  search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); buildNav((location.hash.match(/lesson\/([^/]+)/) || [])[1]); });
+  search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); buildNav(currentId()); });
   document.addEventListener('keydown', (e) => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); document.body.classList.add('nav-open'); search.focus(); }
-    if (e.key === 'Escape') document.body.classList.remove('nav-open');
+    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) { e.preventDefault(); setNav(true); search.focus(); }
+    if (e.key === 'Escape' && document.body.classList.contains('nav-open')) {
+      const inRail = document.activeElement.closest && document.activeElement.closest('.rail');
+      setNav(false);
+      if (inRail && getComputedStyle(menu).display !== 'none') menu.focus();
+    }
   });
-  $('#menu').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+  menu.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+  $('#scrim').addEventListener('click', () => setNav(false));
 
   const themes = ['auto', 'light', 'dark'];
   let theme = AFG.store.get('theme', 'auto');
@@ -220,6 +318,7 @@
   function applyTheme() {
     if (theme === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = theme;
     themeBtn.textContent = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' }[theme];
+    themeBtn.setAttribute('aria-label', 'Theme: ' + theme + '. Change theme');
   }
   themeBtn.addEventListener('click', () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; AFG.store.set('theme', theme); applyTheme(); });
   applyTheme();

@@ -20,7 +20,8 @@ A static, visual site of Angular (v22) and AngularJS (1.8.3) tips, tricks, comma
 | `js/player.js` | `AFG.Player(host, spec)` and `AFG.keyed()` (keyed enter/leave diff) |
 | `js/visuals/*.js` | Primitives: `tree`, `terminal`, `marbles`, `flow`, `timeline`. Each file's header comment documents its state shape. |
 | `js/lab.js` | `AFG.labDemos` (one spec per primitive) and `AFG.labCode`. Used at `#/lab` and as the preview on planned lessons. |
-| `js/app.js` | Hash router, nav (level filter, search), roadmap board, lesson renderer, code compare, quiz, theme |
+| `js/glossary.js` | `AFG.glossary` terms and `AFG.gloss(roots, track)`: marks the first use of each term in lesson prose, builds the "Terms" list, runs the floating tooltip |
+| `js/app.js` | Hash router, nav (level filter, full-text search with snippets), roadmap board with progress, lesson renderer, code compare tabs, quiz with scores, theme |
 | `lessons/manifest.js` | Tracks and all planned lessons: `{ id, track, level b/i/a, title, since, visual, what, idea }`. Array order is reading order. |
 | `lessons/_template.js` | Lesson content schema. Not loaded. |
 | `tools/build-artifact.js` | Inlines everything into `dist/angular-field-guide.html` |
@@ -63,6 +64,18 @@ There is no build step and there are no dependencies. The only external resource
   - timeline: stack lanes vertically when three sit side by side (narrow at ~900–1000px)
   - terminal: a "deleted file" marker in the file panel (today a DELETE just makes the file vanish)
 
+## Site features (phase 5)
+
+- **Search** covers each lesson's title, manifest text, prose, step captions, quiz and code. The index is built on the first search. All words must match. A hit outside the title shows a snippet.
+- **Progress and quiz scores** live in localStorage (`afg.learned`, `afg.quiz`), per browser. The roadmap shows a bar per track; "Reset progress" clears both.
+- **Glossary:** add a term as `[key, label, pattern, definition, flags, tracks]` in `js/glossary.js`. Patterns have no capture groups. Only prose is marked (`.lede`, `.why`, `.tips`, `.cmds dd`, `.gotcha`), never code, links or bold labels. After adding a term, sweep the lessons and read each match in context: a word like "guard" or "signal" often appears in its everyday sense. Limit those with a stricter pattern or a `tracks` list. Definitions must be accurate and plain.
+- **Accessibility rules:**
+  - Code tabs follow the tablist pattern: `aria-selected`, roving `tabindex`, arrow keys.
+  - Quiz answers use `aria-disabled`, not `disabled`, so focus stays put. Right/wrong is shown as text and ✓/✗ marks, not colour alone.
+  - The closed mobile drawer is `visibility:hidden`, so Tab skips it.
+  - Use `.sr-only` for text only screen readers need. Don't put `aria-label` on plain `span`/`small` elements.
+  - Keep new text tokens at 4.5:1 contrast or better in light and dark.
+
 ## Content rules (staple)
 
 - **Every lesson, tip and command gets a plain-language "Why"** that names the concrete consequence.
@@ -91,6 +104,7 @@ The preview config is `angular-field-guide` in `Code/.claude/launch.json`, on po
 
 - `#/lab` and each edited lesson have no `.err` elements and no console errors
 - there is no horizontal scroll at 375px
+- glossary tooltips stay inside the viewport at 375px
 
 ### Before starting work here
 

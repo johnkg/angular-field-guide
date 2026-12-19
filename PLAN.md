@@ -1,6 +1,6 @@
 # Angular Field Guide: Plan
 
-_Status 07/12/2026: phases 0–4 are done. All 95 lessons (31 Beginner, 33 Intermediate, 31 Advanced) are written and fact-checked, and all are live. Polish (phase 5) is next._
+_Status 19/12/2026: phases 0–5 are done. All 95 lessons are written, fact-checked and live. Phase 5 added full-text search, quiz scores, per-track progress, glossary tooltips, an accessibility pass and a checked single-file build. A Lighthouse run is still to do (no Lighthouse here; a manual audit was used instead)._
 
 ## 1. Goal
 
@@ -119,7 +119,7 @@ High-value "gotcha" lessons for mixed and legacy codebases:
 | 2 ✅ | All Beginner lessons (31) | Each has a Why, an animation, code, a quiz and a fact-check |
 | 3 ✅ | All Intermediate lessons (33) | Same |
 | 4 ✅ | All Advanced lessons (31) | Same |
-| 5 | Polish: full-text search over lesson content, glossary tooltips, quiz score, progress per track, accessibility pass, single-file artifact | Lighthouse a11y ≥ 95 |
+| 5 ✅ | Polish: full-text search over lesson content, glossary tooltips, quiz score, progress per track, accessibility pass, single-file artifact | Lighthouse a11y ≥ 95 (not run yet: contrast, names, ids, headings and ARIA references checked by hand) |
 
 ## 9. Writing lessons with subagents (from phase 2)
 

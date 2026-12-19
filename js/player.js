@@ -106,7 +106,7 @@
       });
       const cap = (spec.captions && spec.captions[k]) || lanes[0].states[Math.min(k, lanes[0].states.length - 1)].caption || '';
       caption.innerHTML = cap;
-      dots.forEach((d, n) => { d.classList.toggle('on', n === k); d.classList.toggle('past', n < k); });
+      dots.forEach((d, n) => { d.classList.toggle('on', n === k); d.classList.toggle('past', n < k); d.setAttribute('aria-current', n === k ? 'step' : 'false'); });
       count.textContent = (k + 1) + ' / ' + total;
       rendered = k;
     }

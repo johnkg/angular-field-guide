@@ -14,6 +14,8 @@ There is no build step, no install and no dependencies. Open `index.html` in a b
 python -m http.server 8767 --directory .
 ```
 
+Search (press `/`) looks through the full text of every lesson. Your learned marks and quiz scores stay in your browser only.
+
 The routes are:
 
 | Route | Shows |

@@ -14,7 +14,7 @@
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="top">
-    <button id="menu" class="icon-btn" type="button" aria-label="Lessons menu">☰</button>
+    <button id="menu" class="icon-btn" type="button" aria-label="Lessons menu" aria-controls="rail" aria-expanded="false">☰</button>
     <a class="brand" href="#/"><span class="logo" aria-hidden="true">ng</span> Field Guide</a>
     <nav class="top-r">
       <a href="#/lab">Visual Lab</a>
@@ -23,8 +23,8 @@
   </header>
 
   <div class="shell">
-    <aside class="rail" aria-label="Lessons">
-      <input id="search" type="search" placeholder="Search lessons  ( / )" autocomplete="off">
+    <aside id="rail" class="rail" aria-label="Lessons">
+      <input id="search" type="search" placeholder="Search lessons  ( / )" aria-label="Search all lesson text" autocomplete="off">
       <div class="levels" role="group" aria-label="Level filter">
         <button type="button" data-level="all">All</button>
         <button type="button" data-level="b">Beginner</button>
@@ -35,11 +35,12 @@
     </aside>
     <main id="main" tabindex="-1"></main>
   </div>
-  <div class="scrim" onclick="document.body.classList.remove('nav-open')"></div>
+  <div id="scrim" class="scrim"></div>
 
   <!-- engine -->
   <script src="js/core.js"></script>
   <script src="js/player.js"></script>
+  <script src="js/glossary.js"></script>
   <!-- visual primitives -->
   <script src="js/visuals/tree.js"></script>
   <script src="js/visuals/terminal.js"></script>
