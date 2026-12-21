@@ -92,6 +92,7 @@
         h('p', { class: 'eyebrow' }, 'Tips · tricks · commands · techniques'),
         h('h1', null, 'Angular ', h('span', { class: 'amp' }, '&'), ' AngularJS ', h('br'), 'Field Guide'),
         h('p', { class: 'lede' }, 'From your first binding to zoneless signals. Every lesson shows the difference with a step-through animation, then the code for both frameworks side by side.'),
+        bindingDemo(),
         h('div', { class: 'stats' },
           stat(total, 'lessons'), stat(done, 'learned'), stat(asked ? right + '/' + asked : '—', 'quiz answers right'),
           stat(AFG.tracks.length, 'tracks'), stat(Object.keys(AFG.visuals).length, 'visual types'))),
@@ -112,6 +113,25 @@
         h('a', { class: 'prim', href: '#/lab/compare' }, h('b', null, 'Code compare'), h('span', null, 'AngularJS vs Angular tabs, or side by side. Every lesson shows its code this way.'),
           h('small', null, 'all lessons')))));
     buildNav();
+  }
+  // A working example of interpolation before the first lesson.
+  function bindingDemo() {
+    const h = AFG.h;
+    let count = 1;
+    const value = h('code', null, 'count = 1');
+    const result = h('strong', { 'aria-live': 'polite' }, '1');
+    const demo = h('div', { class: 'binding-demo' },
+      h('div', null, h('small', null, 'Component'), value),
+      h('div', null, h('small', null, 'Template'), h('code', null, '{{ count }}')),
+      h('div', null, h('small', null, 'Page'), result),
+      h('button', { type: 'button', onclick() {
+        value.textContent = 'count = ' + ++count;
+        result.textContent = count;
+        demo.classList.remove('run');
+        void demo.offsetWidth;
+        demo.classList.add('run');
+      } }, '+ Increase count'));
+    return demo;
   }
   function stat(n, l) { return h('div', { class: 'stat' }, h('b', null, n), h('span', null, l)); }
   function board() {

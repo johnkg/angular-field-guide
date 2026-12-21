@@ -15,14 +15,16 @@ AFG.visual('timeline', {
     ctx.box.classList.toggle('no-anim', !opt.animate);
     ctx.axis.innerHTML = [0, .5, 1].map((f) => '<span style="left:' + f * 100 + '%">' + Math.round(total * f) + unit + '</span>').join('');
     AFG.keyed(ctx.rows, state.bars || [], (b) => b.k,
-      () => AFG.h('div', { class: 'tl-row' }, AFG.h('span', { class: 'tl-name' }), AFG.h('div', { class: 'tl-lane' }, AFG.h('span', { class: 'tl-bar' }, AFG.h('i')))),
+      () => AFG.h('div', { class: 'tl-row' }, AFG.h('span', { class: 'tl-name' }), AFG.h('div', { class: 'tl-lane' }, AFG.h('span', { class: 'tl-bar' }))),
       (el, b) => {
-        el.firstChild.textContent = b.label;
+        el.firstChild.replaceChildren(b.label, AFG.h('small', null,
+          +(b.end - b.start).toFixed(2) + unit + (b.note ? ' · ' + b.note : '')));
+        el.classList.toggle('current', state.cursor >= b.start && state.cursor < b.end && state.cursor != null);
         const bar = el.lastChild.firstChild;
         bar.className = 'tl-bar k-' + (b.kind || 'js');
         bar.style.left = b.start / total * 100 + '%';
         bar.style.width = Math.max(0.6, (b.end - b.start) / total * 100) + '%';
-        bar.firstChild.textContent = b.note || '';
+        bar.title = b.start + '–' + b.end + unit;
       });
     ctx.cursor.hidden = state.cursor == null;
     if (state.cursor != null) ctx.cursor.style.left = 'calc(var(--tl-name) + (100% - var(--tl-name)) * ' + state.cursor / total + ')';

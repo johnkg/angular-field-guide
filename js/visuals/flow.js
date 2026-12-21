@@ -23,13 +23,20 @@
       const svg = svgEl('svg', { class: 'fl-svg', preserveAspectRatio: 'none' });
       const defs = svgEl('defs', {});
       const marker = svgEl('marker', { id: 'fl-arrow-' + Math.random().toString(36).slice(2), viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' });
-      marker.append(svgEl('path', { d: 'M0 0L10 5L0 10z', class: 'fl-head' }));
+      marker.append(svgEl('path', { d: 'M0 0L10 5L0 10z', fill: 'context-stroke', class: 'fl-head' }));
       defs.append(marker); svg.append(defs);
       const edges = svgEl('g', {}); svg.append(edges);
       const nodes = AFG.h('div', { class: 'fl-nodes' });
       box.append(svg, nodes);
-      el.append(box);
-      return { box, svg, edges, nodes, marker: marker.id, prevVals: {} };
+      const key = AFG.h('div', { class: 'fl-key' });
+      const details = AFG.h('details', { class: 'fl-details' }, AFG.h('summary', null, 'Read diagram as text'), key);
+      const viewport = AFG.h('div', { class: 'fl-viewport' }, box);
+      const zoom = AFG.h('button', { class: 'fl-zoom', type: 'button', onclick() {
+        const large = viewport.classList.toggle('large');
+        zoom.textContent = large ? 'Fit diagram' : 'Enlarge diagram';
+      } }, 'Enlarge diagram');
+      el.append(zoom, viewport, details);
+      return { key, box, svg, edges, nodes, marker: marker.id, prevVals: {} };
     },
     render(ctx, state, opt) {
       const H = state.h || 340;
@@ -54,10 +61,15 @@
           ctx.prevVals[n.k] = v;
         });
 
+      ctx.key.replaceChildren();
+      Object.values(byKey).forEach(n => ctx.key.append(AFG.h('div', null,
+        n.label, n.val == null ? '' : ' = ' + n.val)));
       ctx.edges.textContent = '';
       (state.edges || []).forEach((e) => {
         const a = byKey[e.from], b = byKey[e.to];
         if (!a || !b) return;
+        ctx.key.append(AFG.h('div', null, a.label, e.back ? ' ↔ ' : ' → ', b.label,
+          e.label ? ' (' + e.label + ')' : ''));
         const [x1, y1, x2, y2] = clip(a, b);
         const g = svgEl('g', { class: 'fl-e' + (e.s ? ' s-' + e.s : '') });
         const d = 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2;
@@ -68,10 +80,12 @@
         }
         if (e.s === 'pulse' && opt.animate) {
           const dot = svgEl('circle', { r: '5', class: 'fl-dot' });
-          dot.append(svgEl('animateMotion', { dur: '0.9s', repeatCount: '1', fill: 'freeze', path: d }));
+          dot.append(svgEl('animateMotion', { dur: '0.9s', repeatCount: '1', begin: 'indefinite', fill: 'remove', path: d }));
           g.append(dot);
         }
         ctx.edges.append(g);
+        // SVG time starts at mount, so restart each new pulse on its own step.
+        g.querySelector('animateMotion')?.beginElement();
       });
     }
   });
