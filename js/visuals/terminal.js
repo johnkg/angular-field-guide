@@ -17,8 +17,13 @@ AFG.visual('terminal', {
   },
   render(ctx, state, opt) {
     ctx.title.textContent = state.title;
+    // Finish interrupted typing before appending the next step.
+    if (ctx.typing) {
+      ctx.typing.span.textContent = ctx.typing.text;
+      ctx.typing = null;
+    }
     const token = ++ctx.token;
-    const extends_ = state.lines.length >= ctx.shown.length && ctx.shown.every((l, n) => l === state.lines[n]);
+    const extends_ = ctx.out.childElementCount === ctx.shown.length && state.lines.length >= ctx.shown.length && ctx.shown.every((l, n) => l === state.lines[n]);
     if (!extends_ || !opt.animate) {
       ctx.out.textContent = '';
       state.lines.forEach((l) => ctx.out.append(line(l, l.text)));
@@ -28,8 +33,11 @@ AFG.visual('terminal', {
           if (token !== ctx.token) return;
           if (l.t === 'cmd') {
             const row = line(l, ''), span = row.lastChild;
+            ctx.typing = { span, text: l.text };
             ctx.out.append(row);
             for (const ch of l.text) { if (token !== ctx.token) return; span.textContent += ch; await AFG.sleep(18); }
+            if (token !== ctx.token) return;
+            ctx.typing = null;
             await AFG.sleep(160);
           } else { ctx.out.append(line(l, l.text)); await AFG.sleep(60); }
           ctx.out.scrollTop = ctx.out.scrollHeight;

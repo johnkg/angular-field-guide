@@ -18,9 +18,10 @@ AFG.visual('tree', {
       (el, n) => {
         el.style.setProperty('--d', n.d || 0);
         el.className = el.className.replace(/\bs-\S+/g, '').trim() + (n.s ? ' s-' + n.s : '');
+        el.setAttribute('aria-level', (n.d || 0) + 1);
         const [label, badge, note] = el.children;
         label.innerHTML = AFG.highlight(n.label, n.lang || 'html');
-        badge.textContent = n.badge || '';
+        badge.textContent = n.badge || ({ dirty: 'Dirty', check: 'Checking', skip: 'Skipped', hide: 'Hidden', new: 'New', onpush: 'OnPush' }[n.s] || '');
         note.textContent = n.note || '';
       });
   }
