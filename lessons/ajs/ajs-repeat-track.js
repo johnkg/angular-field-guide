@@ -17,7 +17,7 @@
         'First load from <code>$http</code>: both lists create 3 rows. Without track by, AngularJS stamps each object with a <code>$$hashKey</code> to recognise it later.',
         'Refresh: <code>vm.customers = response.data</code>. Same data, but brand-new objects with no <code>$$hashKey</code>, so the left list destroys and rebuilds every row. Keyed by id, the right list reuses all 3.',
         'The server renamed Bo to Bob. Left: all 3 rows rebuilt again. Right: row id 2 keeps its DOM node, and only its scope value and text change.',
-        'A new customer arrives. Left rebuilds all 4 rows; right creates just one. Over three refreshes that is 13 rows built versus 4.'
+        'A new customer arrives. Left rebuilds all 4 rows; right creates just one. Counting the first load, that is 13 rows built versus 4.'
       ],
       lanes: [
         { label: 'no track by', type: 'tree', steps: [

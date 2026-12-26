@@ -99,9 +99,10 @@ export class TabGroup {
 @Component({
   selector: 'data-table',
   template: \`
-    <table #table>…</table>
+    <table #table><tbody>
+      @for (r of rows(); track r.id) { <tr #row>…</tr> }
+    </tbody></table>
     <ng-template #empty>No rows</ng-template>
-    @for (r of rows(); track r.id) { <tr #row>…</tr> }
   \`
 })
 export class DataTable {

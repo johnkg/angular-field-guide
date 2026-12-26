@@ -29,7 +29,7 @@
     },
     {
       type: 'terminal', name: 'Terminal playback',
-      blurb: 'Commands type themselves out, output follows, and the file panel marks what was created.',
+      blurb: 'Commands type themselves out, output follows, and the file panel marks what was created, updated or deleted. Diff lines are green and red.',
       spec: {
         interval: 2200,
         steps: [
@@ -38,18 +38,20 @@
             { t: 'ok', text: 'CREATE src/app/user-card/user-card.ts (215 bytes)' }, { t: 'ok', text: 'CREATE src/app/user-card/user-card.html (25 bytes)' },
             { t: 'ok', text: 'CREATE src/app/user-card/user-card.css (0 bytes)' }, { t: 'ok', text: 'CREATE src/app/user-card/user-card.spec.ts (560 bytes)' }],
             files: ['src/app/app.ts', 'src/app/app.html', '+ src/app/user-card/user-card.ts', '+ src/app/user-card/user-card.html', '+ src/app/user-card/user-card.css', '+ src/app/user-card/user-card.spec.ts'] },
-          { caption: '<code>--dry-run</code> shows what would happen without writing anything.', add: [{ t: 'cmd', text: 'ng g c user-list --dry-run' }, { t: 'dim', text: 'CREATE src/app/user-list/user-list.ts (215 bytes)' }, { t: 'warn', text: 'NOTE: The "--dry-run" option means no changes were made.' }] }
+          { caption: '<code>--dry-run</code> shows what would happen without writing anything.', add: [{ t: 'cmd', text: 'ng g c user-list --dry-run' }, { t: 'dim', text: 'CREATE src/app/user-list/user-list.ts (215 bytes)' }, { t: 'warn', text: 'NOTE: The "--dry-run" option means no changes were made.' }] },
+          { caption: 'A diff, and files that were updated (<code>~</code>) or deleted (<code>-</code>).', filesLabel: 'my-app/', add: [{ t: 'dim', text: 'src/app/app.html' }, { t: 'del', text: '<h1>Hello</h1>' }, { t: 'add', text: '<app-user-card />' }],
+            files: ['src/app/app.ts', '~ src/app/app.html', 'src/app/user-card/user-card.ts', 'src/app/user-card/user-card.html', '- src/app/user-card/user-card.css', 'src/app/user-card/user-card.spec.ts'] }
         ]
       }
     },
     {
       type: 'marbles', name: 'Marble diagram',
-      blurb: 'Playhead sweeps time; marbles appear as they are emitted. Operator boxes sit between lanes; cancelled values are struck out.',
+      blurb: 'Playhead sweeps time; marbles appear as they are emitted. Operator boxes sit between lanes; cancelled values are struck out. Also: subscribe marks, waiting spans, and stacks for values in the same instant.',
       spec: {
         interval: 900,
         steps: [
           { caption: 'Source emits 1, 2, 3. Each starts an inner request that takes a while.', t: 0, streams: [
-            { label: 'clicks', items: [{ t: 10, v: 1 }, { t: 30, v: 2 }, { t: 70, v: 3 }] },
+            { label: 'clicks', items: [{ t: 2, k: 's' }, { t: 10, v: 1 }, { t: 30, v: 2 }, { t: 70, v: 3 }] },
             { label: 'switch', op: 'switchMap(id => load(id))', items: [{ t: 25, v: 'a1', k: 'x' }, { t: 50, v: 'b2' }, { t: 90, v: 'c3' }] },
             { label: 'merge', op: 'mergeMap(id => load(id))', items: [{ t: 25, v: 'a1' }, { t: 50, v: 'b2' }, { t: 90, v: 'c3' }] }] },
           { t: 20, caption: 'Click 1 starts load(1).' },
@@ -76,16 +78,16 @@
     },
     {
       type: 'timeline', name: 'Timeline / waterfall',
-      blurb: 'Bars on a shared time axis with a moving cursor. Two lanes compare loading strategies.',
+      blurb: 'Bars on a shared time axis with a moving cursor. Two lanes compare loading strategies; dashed lines mark a limit.',
       spec: {
         captions: ['Initial load: eager pulls every route up front; lazy loads only what the first page needs.', 'Page is usable sooner with lazy routes.', 'User opens /reports: the lazy chunk downloads now.'],
         lanes: [
           { label: 'Eager', type: 'timeline', steps: [
-            { total: 1200, cursor: 0, bars: [{ k: 'm', label: 'main.js', start: 0, end: 700, kind: 'js', note: '480 kB' }, { k: 'r', label: 'render', start: 700, end: 820, kind: 'render' }] },
+            { total: 1200, cursor: 0, limits: [{ at: 500, label: 'goal 500 ms', tone: 'warn' }], bars: [{ k: 'm', label: 'main.js', start: 0, end: 700, kind: 'js', note: '480 kB' }, { k: 'r', label: 'render', start: 700, end: 820, kind: 'render' }] },
             { cursor: 820 }, { cursor: 1150, bars: [{ k: 'm', label: 'main.js', start: 0, end: 700, kind: 'js', note: '480 kB' }, { k: 'r', label: 'render', start: 700, end: 820, kind: 'render' }, { k: 'n', label: '/reports', start: 1100, end: 1150, kind: 'render' }] }
           ] },
           { label: 'Lazy (loadComponent)', type: 'timeline', steps: [
-            { total: 1200, cursor: 0, bars: [{ k: 'm', label: 'main.js', start: 0, end: 300, kind: 'js', note: '190 kB' }, { k: 'r', label: 'render', start: 300, end: 400, kind: 'render' }] },
+            { total: 1200, cursor: 0, limits: [{ at: 500, label: 'goal 500 ms', tone: 'warn' }], bars: [{ k: 'm', label: 'main.js', start: 0, end: 300, kind: 'js', note: '190 kB' }, { k: 'r', label: 'render', start: 300, end: 400, kind: 'render' }] },
             { cursor: 400 }, { cursor: 1150, bars: [{ k: 'm', label: 'main.js', start: 0, end: 300, kind: 'js', note: '190 kB' }, { k: 'r', label: 'render', start: 300, end: 400, kind: 'render' }, { k: 'c', label: 'reports.js', start: 900, end: 1100, kind: 'net', note: 'on demand' }, { k: 'n', label: '/reports', start: 1100, end: 1150, kind: 'render' }] }
           ] }
         ]

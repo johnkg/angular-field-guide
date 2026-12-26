@@ -29,7 +29,9 @@
     let i = 0, timer = null, speed = 1, rendered = -1;
 
     const caption = h('p', { class: 'pl-cap', 'aria-live': 'polite' });
-    const stage = h('div', { class: 'pl-stage' + (lanes.length > 1 ? ' pl-split' : '') });
+    // boxes and bars need room: those lanes go under each other sooner, and three timelines always do (same axis, easy to compare)
+    const types = lanes.map((l) => l.spec.type), roomy = types.some((t) => t === 'flow' || t === 'timeline');
+    const stage = h('div', { class: 'pl-stage' + (lanes.length > 1 ? ' pl-split' + (roomy ? ' pl-roomy' : '') : '') + (types.length > 2 && types.every((t) => t === 'timeline') ? ' pl-rows' : '') });
     lanes.forEach((l) => {
       const meters = h('div', { class: 'pl-meters' });
       const body = h('div', { class: 'pl-body pl-' + l.spec.type });
@@ -92,6 +94,8 @@
         el.dataset.tone = m.tone || '';
       });
       for (const k in l.meterEls) if (!seen.has(k)) { l.meterEls[k].remove(); delete l.meterEls[k]; }
+      // keep the authored order: a meter that comes back after a jump would otherwise land at the end
+      list.forEach((m, n) => { const el = l.meterEls[m.label]; if (l.meters.children[n] !== el) l.meters.insertBefore(el, l.meters.children[n] || null); });
     }
 
     function go(k) {
@@ -122,6 +126,13 @@
 
     go(0);
     return { go, play, stop, el: root, destroy: () => { stop(); root.remove(); } };
+  };
+
+  /* Runs fn when the element's width changes (never for height, so fn may change the height). */
+  AFG.onWidth = function (el, fn) {
+    if (typeof ResizeObserver === 'undefined') return;
+    let w = el.clientWidth;
+    new ResizeObserver(() => { if (el.clientWidth !== w) { w = el.clientWidth; fn(); } }).observe(el);
   };
 
   /* Keyed list diff shared by primitives: keeps one element per key, animates enter/leave, keeps order. */

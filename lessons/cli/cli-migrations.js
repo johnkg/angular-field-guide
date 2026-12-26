@@ -104,7 +104,7 @@ next() { this.page++; }` }
       { cmd: 'ng g @angular/core:control-flow --path src/app/users', why: '<code>--path</code> limits the run to one folder. Smaller diffs are easier to review and to revert when one area breaks.' },
       { cmd: 'ng g @angular/core:standalone', why: 'Prompts for a mode. Run it three times in order (convert, prune, bootstrap) and build in between, because the docs say it cannot handle every edge case.' },
       { cmd: 'ng g @angular/core:inject', why: 'Moves constructor DI to <code>inject()</code>. Abstract classes are skipped unless you opt in with the <code>migrateAbstractClasses</code> option, because they can need manual fixes afterwards.' },
-      { cmd: 'ng g @angular/core:signal-input-migration --insert-todos', why: 'Leaves a TODO on every input it skipped, explaining why. Without it, skipped inputs are silent and easy to miss.' },
+      { cmd: 'ng g @angular/core:signal-input-migration --insert-todos', why: 'Leaves a TODO on every input it skipped, explaining why. Without it you only get a count of the skipped inputs, not which ones or why.' },
       { cmd: 'ng g @angular/core:signal-queries-migration --best-effort-mode', why: 'Converts even queries it can\'t prove safe. Expect build errors to fix by hand; use it only once the safe run is committed.' },
       { cmd: 'ng g @angular/core:output-migration', why: 'Turns <code>@Output</code> + <code>EventEmitter</code> into <code>output()</code>. Parents and <code>.emit()</code> calls need no change.' },
       { cmd: 'ng g @angular/core:cleanup-unused-imports', why: 'Removes entries from component <code>imports</code> that the template never uses, which the compiler already warns about since v19.' }

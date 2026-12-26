@@ -4,8 +4,8 @@
    and starts again from 1. Struck-out marbles were never produced, because the feed was disconnected. */
 (function () {
   const S = (subs, conn, tone) => [{ label: 'subscribers', value: subs }, { label: 'feed connections', value: conn, tone }];
-  const A = { label: 'sub A', items: [{ t: 15, v: 1 }, { t: 25, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }] };
-  const B = { label: 'sub B', items: [{ t: 30, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }] };
+  const A = { label: 'sub A', items: [{ t: 5, k: 's' }, { t: 15, v: 1 }, { t: 25, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }, { t: 50, k: 'u' }] };
+  const B = { label: 'sub B', items: [{ t: 30, k: 's' }, { t: 30, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }, { t: 50, k: 'u' }] };
 
   AFG.lesson({
     id: 'rx-share-replay',
@@ -27,7 +27,7 @@
             { label: 'feed', op: 'prices$.pipe(shareReplay({ bufferSize: 1, refCount: false }))', items: [
               { t: 15, v: 1 }, { t: 25, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }, { t: 55, v: 5 }, { t: 65, v: 6 }, { t: 75, v: 7 }, { t: 85, v: 8 }, { t: 95, v: 9 }] },
             A, B,
-            { label: 'sub C', items: [{ t: 80, v: 7 }, { t: 85, v: 8 }, { t: 95, v: 9 }] }
+            { label: 'sub C', items: [{ t: 80, k: 's' }, { t: 80, v: 7 }, { t: 85, v: 8 }, { t: 95, v: 9 }] }
           ] },
           { t: 20, meters: S(1, 1) },
           { t: 40, meters: S(2, 1, 'good') },
@@ -37,9 +37,9 @@
         { label: 'refCount: true', type: 'marbles', steps: [
           { t: 0, meters: S(0, 0), streams: [
             { label: 'feed', op: 'prices$.pipe(shareReplay({ bufferSize: 1, refCount: true }))', items: [
-              { t: 15, v: 1 }, { t: 25, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }, { t: 55, v: 5, k: 'x' }, { t: 65, v: 6, k: 'x' }, { t: 75, v: 7, k: 'x' }, { t: 90, v: 1 }] },
+              { t: 15, v: 1 }, { t: 25, v: 2 }, { t: 35, v: 3 }, { t: 45, v: 4 }, { t: 55, v: 5, k: 'x' }, { t: 65, v: 6, k: 'x' }, { t: 75, v: 7, k: 'x' }, { t: 90, v: 1 }, { t: 5, k: 's' }, { t: 50, k: 'u' }, { t: 80, k: 's' }] },
             A, B,
-            { label: 'sub C', items: [{ t: 90, v: 1 }] }
+            { label: 'sub C', items: [{ t: 80, k: 's' }, { t: 90, v: 1 }] }
           ] },
           { t: 20, meters: S(1, 1) },
           { t: 40, meters: S(2, 1, 'good') },
@@ -94,7 +94,7 @@ getConfig() {
       'For an HTTP call, <code>shareReplay(1)</code> is fine. <b>Why:</b> the request completes, nothing keeps running, and the cached response stays for every later subscriber, whatever <code>refCount</code> says.',
       'Put the shared Observable in a field of a service, created once. <b>Why:</b> the cache lives inside that one Observable; a method or getter that builds a new pipe each call gives each caller its own cache, so nothing is shared.',
       'An error is not cached. <b>Why:</b> shareReplay resets on error, so the next subscriber tries the request again, which is usually what you want for a failed load.',
-      'A cached response is never refreshed on its own. <b>Why:</b> it stays until the page reloads; add a refresh trigger (a Subject and <code>switchMap</code>) or the <code>windowTime</code> option if the data goes stale.'
+      'A cached response is never refreshed on its own. <b>Why:</b> it stays until the page reloads; add a refresh trigger (a Subject and <code>switchMap</code> above <code>shareReplay</code>) if the data goes stale. <code>windowTime</code> does not help: once the request has completed, late subscribers get no value and no new request, only the complete.'
     ],
 
     gotcha: 'Putting operators <b>after</b> <code>shareReplay</code> and expecting them to be shared. In <code>src$.pipe(shareReplay(1), map(heavy))</code>, <code>map(heavy)</code> runs once per subscriber, and a <code>switchMap(http.get)</code> placed there sends one request per subscriber again. Put the expensive work, and the request, <b>above</b> <code>shareReplay</code>.',

@@ -12,9 +12,9 @@ AFG.lesson({
           { t: 'ok', text: 'CREATE acme-tools/src/collection.json (233 bytes)' }, { t: 'ok', text: 'CREATE acme-tools/src/acme-tools/index.ts (318 bytes)' },
           { t: 'ok', text: 'CREATE acme-tools/package.json (577 bytes)' }] },
       { caption: 'Write the <code>feature</code> rule plus its templates, then compile; run against a local path, the schematics CLI is a dry run by default.',
-        files: ['acme-tools/package.json', '+ acme-tools/src/collection.json', '+ acme-tools/src/feature/index.ts', '+ acme-tools/src/feature/schema.json', '+ acme-tools/src/feature/files/__name@dasherize__.ts.template'],
+        files: ['acme-tools/package.json', '~ acme-tools/src/collection.json', '+ acme-tools/src/feature/index.ts', '+ acme-tools/src/feature/schema.json', '+ acme-tools/src/feature/files/__name@dasherize__.ts.template', '+ acme-tools/src/feature/files/__name@dasherize__.spec.ts.template'],
         add: [{ t: 'cmd', text: 'npm run build' }, { t: 'ok', text: '> tsc -p tsconfig.json' },
-          { t: 'cmd', text: 'schematics .:feature --name=orders' }, { t: 'dim', text: 'CREATE src/app/orders/orders.ts (214 bytes)' },
+          { t: 'cmd', text: 'schematics .:feature --name=orders' }, { t: 'dim', text: 'CREATE src/app/orders/orders.ts (214 bytes)' }, { t: 'dim', text: 'CREATE src/app/orders/orders.spec.ts (402 bytes)' },
           { t: 'warn', text: 'Dry run enabled by default in debug mode. No files written to disk.' }] },
       { caption: 'In the app, install the package and preview with <code>ng g</code>: the new files and the edit to <code>app.routes.ts</code>, still with nothing written.', title: 'shop',
         files: ['package.json', 'angular.json', 'src/app/app.routes.ts'],
@@ -22,12 +22,12 @@ AFG.lesson({
           { t: 'ok', text: 'CREATE src/app/orders/orders.ts (214 bytes)' }, { t: 'ok', text: 'CREATE src/app/orders/orders.spec.ts (402 bytes)' },
           { t: 'ok', text: 'UPDATE src/app/app.routes.ts (318 bytes)' }, { t: 'warn', text: 'NOTE: The "--dry-run" option means no changes were made.' }] },
       { caption: 'Run it for real: the same three changes land on disk together, or none do if the rule throws.',
-        files: ['package.json', 'angular.json', '+ src/app/orders/orders.ts', '+ src/app/orders/orders.spec.ts', '+ src/app/app.routes.ts'],
+        files: ['package.json', 'angular.json', '+ src/app/orders/orders.ts', '+ src/app/orders/orders.spec.ts', '~ src/app/app.routes.ts'],
         add: [{ t: 'cmd', text: 'ng g acme-tools:feature orders' }, { t: 'ok', text: 'CREATE src/app/orders/orders.ts (214 bytes)' },
           { t: 'ok', text: 'CREATE src/app/orders/orders.spec.ts (402 bytes)' }, { t: 'ok', text: 'UPDATE src/app/app.routes.ts (318 bytes)' },
           { t: 'cmd', text: 'ng g acme-tools:feature orders' }, { t: 'err', text: 'Feature "orders" already exists.' }] },
       { caption: 'The builder half: register a target that uses <code>acme-tools:size-check</code> and run it like any other target; it fails when the folder grows too big.',
-        files: ['package.json', '+ angular.json', 'src/app/orders/orders.ts', 'src/app/app.routes.ts'],
+        files: ['package.json', '~ angular.json', 'src/app/orders/orders.ts', 'src/app/app.routes.ts'],
         add: [{ t: 'cmd', text: 'ng run shop:size' }, { t: 'out', text: 'dist/shop/browser: 912 kB' },
           { t: 'err', text: 'Over budget: 912 kB > 900 kB' }, { t: 'dim', text: '(exit code 1, so CI stops here)' }] }
     ]
@@ -52,7 +52,7 @@ module.exports = class extends Generator {
   }
 };
 // yo acme:feature orders` },
-    { label: 'collection.json + package.json', lang: 'json', src: `// src/collection.json
+    { label: 'collection, package and schema', lang: 'json', src: `// src/collection.json
 {
   "$schema": "../node_modules/@angular-devkit/schematics/collection-schema.json",
   "schematics": {
@@ -69,6 +69,18 @@ module.exports = class extends Generator {
   "name": "acme-tools",
   "schematics": "./src/collection.json",
   "builders": "./builders.json"
+}
+
+// src/feature/schema.json: "$default" lets you type the name without --name=
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "AcmeFeature",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string", "$default": { "$source": "argv", "index": 0 } },
+    "path": { "type": "string", "description": "Folder for the feature." }
+  },
+  "required": ["name"]
 }` },
     { label: 'feature/index.ts (the Rule)', lang: 'ts', src: `import { strings } from '@angular-devkit/core';
 import {
@@ -94,6 +106,7 @@ export function feature(options: FeatureOptions): Rule {
 function addRoute(path: string, className: string): Rule {
   return (tree: Tree) => {
     const file = 'src/app/app.routes.ts';
+    if (!tree.exists(file)) return tree;   // no app here, e.g. a test run inside this package
     const text = tree.readText(file);
     const line = \`  { path: '\${path}', loadComponent: () => import('./\${path}/\${path}').then(m => m.\${className}) },\\n\`;
     const recorder = tree.beginUpdate(file);
@@ -112,8 +125,8 @@ function addRoute(path: string, className: string): Rule {
 export class <%= classify(name) %> {
   protected readonly title = signal('<%= classify(name) %>');
 }` },
-    { label: 'A builder (createBuilder)', lang: 'ts', src: `// src/size-check/index.ts   (builders.json: "size-check": { "implementation": "./dist/size-check/index.js", "description": "Folder size budget",
-//                                                              "schema": "./dist/size-check/schema.json" })
+    { label: 'A builder (createBuilder)', lang: 'ts', src: `// src/size-check/index.ts   (builders.json: "size-check": { "implementation": "./src/size-check/index.js", "description": "Folder size budget",
+//                                                              "schema": "./src/size-check/schema.json" })
 import { BuilderContext, BuilderOutput, createBuilder } from '@angular-devkit/architect';
 import { JsonObject } from '@angular-devkit/core';
 import { readdir, stat } from 'node:fs/promises';

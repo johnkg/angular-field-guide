@@ -1,6 +1,6 @@
 /* Timing model: each subject is pushed 1 at 10, 2 at 30 and 3 at 70 with next(). A late subscriber joins at 50.
-   The three lower lanes show only what that LATE subscriber receives. Replayed values arrive instantly at 50;
-   they are drawn a few ticks apart (50, 57) only so both marbles stay readable. */
+   The three lower lanes show only what that LATE subscriber receives. Replayed values arrive instantly at 50,
+   so the two from ReplaySubject(2) are stacked at the same tick. */
 AFG.lesson({
   id: 'rx-subjects',
   lead: 'A Subject is an Observable you can push values into with <code>next()</code>, and every subscriber shares it. The three common kinds differ in one thing: what a subscriber gets when it <b>joins late</b>.',
@@ -13,9 +13,9 @@ AFG.lesson({
         caption: 'The top lane is what is pushed with <code>next()</code>. The lanes below show what a subscriber that joins <b>late, at 50</b> receives from each kind.',
         streams: [
           { label: 'next()', op: 'subject.next(n)', items: [{ t: 10, v: 1 }, { t: 30, v: 2 }, { t: 70, v: 3 }] },
-          { label: 'Subject', op: 'new Subject<number>()', items: [{ t: 70, v: 3 }] },
-          { label: 'Behavior', op: 'new BehaviorSubject(0)', items: [{ t: 50, v: 2 }, { t: 70, v: 3 }] },
-          { label: 'Replay(2)', op: 'new ReplaySubject<number>(2)', items: [{ t: 50, v: 1 }, { t: 57, v: 2 }, { t: 70, v: 3 }] }
+          { label: 'Subject', op: 'new Subject<number>()', items: [{ t: 50, k: 's' }, { t: 70, v: 3 }] },
+          { label: 'Behavior', op: 'new BehaviorSubject(0)', items: [{ t: 50, k: 's' }, { t: 50, v: 2 }, { t: 70, v: 3 }] },
+          { label: 'Replay(2)', op: 'new ReplaySubject<number>(2)', items: [{ t: 50, k: 's' }, { t: 50, v: 1 }, { t: 50, v: 2 }, { t: 70, v: 3 }] }
         ] },
       { t: 40, caption: '1 and 2 are pushed. Our subscriber has not joined yet, so the lower lanes are still empty.' },
       { t: 60, meters: [{ label: 'Subject gave', value: 0, tone: 'bad' }, { label: 'Behavior gave', value: 1 }, { label: 'Replay(2) gave', value: 2 }],

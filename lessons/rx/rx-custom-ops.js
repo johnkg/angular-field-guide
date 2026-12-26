@@ -71,7 +71,7 @@ import { cleanTerm } from './search-term';
 
 results = toSignal(
   toObservable(this.query).pipe(
-    cleanTerm(),
+    cleanTerm(),   // a dropped term emits nothing, so clearing the box keeps the last hits
     switchMap(q => this.api.search(q))
   ),
   { initialValue: [] as Hit[] }

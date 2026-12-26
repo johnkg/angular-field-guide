@@ -70,6 +70,7 @@
     };
 
     // BAD: a listener that changes the value it watches
+    vm.count = 0;
     $scope.$watch('vm.count', function () { vm.count = vm.count + 1; });
 
     // GOOD: <li ng-repeat="u in vm.activeUsers track by u.id">
@@ -107,7 +108,9 @@ export class Users {
 
   // A template method that returns a different value on every call,
   // such as {{ roll() }} returning Math.random(), throws NG0100
-  // (ExpressionChangedAfterItHasBeenCheckedError) in dev mode.
+  // (ExpressionChangedAfterItHasBeenCheckedError) in dev mode if the
+  // component is Eager. OnPush (the default) skips that second check,
+  // so the same bug shows no error.
   // Views that keep marking each other dirty stop with NG0103
   // (infinite change detection) instead of looping forever.
 }` }

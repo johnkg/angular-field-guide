@@ -29,8 +29,7 @@
     [[], []],
     [['a2', 'a7'], ['b2', 'b8']],
     [['a3', 'a4'], ['b3', 'b4']],
-    [['a5'], ['b5']],
-    [['a6'], ['b6']],
+    [['a5', 'a6'], ['b5', 'b6']],
     [['a9'], ['b10']],
     [['a10'], ['b11']]
   ];
@@ -48,8 +47,7 @@
         'The same user list in both frameworks. The template barely changes shape.',
         '<code>ng-repeat … track by</code> becomes <code>@for (…; track …)</code>, and <code>track</code> is now <b>required</b>. <code>@empty</code> replaces the usual extra <code>ng-if="!vm.users.length"</code>.',
         '<code>ng-class</code> becomes <code>[class.name]</code>, and <code>ng-click</code> becomes <code>(click)</code>. Square brackets mean data goes in; round brackets mean an event comes out. There is no <code>vm.</code>, because the template reads the component class directly.',
-        'Interpolation and pipes look the same. AngularJS <i>filters</i> are Angular <i>pipes</i>, but each pipe must be imported into the component.',
-        '<code>ng-if</code> becomes <code>@if</code>, a block in the template rather than an attribute on an element.',
+        'Interpolation and pipes look the same. AngularJS <i>filters</i> are Angular <i>pipes</i>, but each pipe must be imported into the component. <code>ng-if</code> becomes <code>@if</code>, a block in the template rather than an attribute on an element.',
         '<code>ng-model</code> becomes <code>[(ngModel)]</code> (import FormsModule), a reactive form control, or Signal Forms. The <code>[( )]</code> "banana in a box" means two-way binding.',
         '<code>ng-show</code> becomes <code>[hidden]</code>, or <code>@if</code> when the block does not need to stay in the DOM.'
       ],
@@ -115,8 +113,8 @@ export class UserList {
 
     quiz: [
       { q: 'What does ng-click="vm.save()" become in Angular?', options: ['[click]="save()"', '(click)="save()"', '[(click)]="save()"', 'on-click="vm.save()"'], answer: 1, why: 'Parentheses mean an event flowing out of the element. The vm. prefix goes away because the template reads the component class directly.' },
-      { q: 'Your template uses ng-repeat="u in vm.users | filter:vm.q". What replaces the filter?', options: ['The filter pipe', 'A computed() that returns the filtered list', '@for with a filter option', 'ng-filter'], answer: 1, why: 'Angular ships no filter or orderBy pipe. A computed caches the result and only recalculates when users or q change.' },
-      { q: 'What is required in @for that was optional in ng-repeat?', options: ['$index', 'track', '@empty', 'as'], answer: 1, why: 'track is mandatory, so Angular always knows which DOM row belongs to which item.' }
+      { q: 'Your template uses ng-repeat="u in vm.users | filter:vm.q". What replaces the filter?', options: ['The filter pipe', 'ng-filter', '@for with a filter option', 'A computed() that returns the filtered list'], answer: 3, why: 'Angular ships no filter or orderBy pipe. A computed caches the result and only recalculates when users or q change.' },
+      { q: 'What is required in @for that was optional in ng-repeat?', options: ['track', '$index', '@empty', 'as'], answer: 0, why: 'track is mandatory, so Angular always knows which DOM row belongs to which item.' }
     ]
   });
 })();

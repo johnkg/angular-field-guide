@@ -15,7 +15,7 @@
     Object.assign({ from: 's', to: 't', label: 'subscribe' }, e.st),
     Object.assign({ from: 't', to: 'v', label: 'reads' }, e.tv)
   ];
-  const M = (sets, emits, req) => [{ label: 'set() calls', value: sets }, { label: 'toObservable emits', value: emits }, { label: 'requests', value: req }];
+  const M = (sets, emits, req) => [{ label: 'set() calls', value: sets }, { label: 'emits after typing', value: emits }, { label: 'requests', value: req }];
   const step = (caption, meters, s, e) => ({ caption, h: 270, meters, nodes: N(s), edges: E(e) });
 
   AFG.lesson({
@@ -26,7 +26,7 @@
     visual: {
       interval: 2200,
       steps: [
-        step('A search box keeps its text in a signal. <code>toObservable</code> turns it into a stream, <code>switchMap</code> calls the API, and <code>toSignal</code> brings the answer back. Until the first answer, <code>results()</code> is the <code>initialValue</code>, so the template never sees <code>undefined</code>.',
+        step('A search box keeps its text in a signal. <code>toObservable</code> turns it into a stream, <code>switchMap</code> calls the API, and <code>toSignal</code> brings the answer back. Until the first answer, <code>results()</code> is the <code>initialValue</code>, so the template never sees <code>undefined</code>. The starting <code>\'\'</code> sends no request.',
           M(0, 0, 0),
           { q: { val: '\'\'' }, t: { val: '[]' }, v: { val: 0 } }, {}),
         step('The code calls <code>query.set(\'c\')</code>, <code>set(\'ca\')</code>, <code>set(\'cat\')</code> in one go. <code>toObservable</code> runs in an effect, so it only sees the value once things settle: <b>one</b> emission, "cat", not three.',
@@ -47,7 +47,7 @@
     code: [
       { label: 'Angular v22', lang: 'ts', src: `import { Component, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-search',
@@ -64,8 +64,8 @@ export class Search {
     toObservable(this.query).pipe(
       debounceTime(300),
       distinctUntilChanged(),
-      filter(q => q.length > 0),   // toObservable also emits the starting '' once
-      switchMap(q => this.api.search(q).pipe(catchError(() => of([]))))
+      // '' (also emitted once at the start) sends nothing and clears the list
+      switchMap(q => q ? this.api.search(q).pipe(catchError(() => of([]))) : of([]))
     ),
     { initialValue: [] as Hit[] }
   );
@@ -104,7 +104,7 @@ user = toSignal(this.http.get<User>('/api/user'));` }
       'Always decide what the signal holds before the first value: <code>initialValue</code>, or <code>requireSync: true</code> for sources that emit synchronously, like a <code>BehaviorSubject</code>. <b>Why:</b> otherwise the type includes <code>undefined</code> and the template has to guard every read.',
       'Handle errors <b>before</b> <code>toSignal</code>, with <code>catchError</code> on the inner request. <b>Why:</b> once the Observable errors, the signal rethrows that error on every read, and the stream behind it is finished for good.',
       '<code>toObservable</code> is not an event stream. <b>Why:</b> it reads the signal in an effect, so several <code>set()</code> calls in a row produce only the last value, and later values arrive asynchronously. Use a <code>Subject</code> if every event matters, like clicks.',
-      '<code>toObservable</code> also emits the signal\'s <b>starting</b> value once, when its effect first runs. <b>Why:</b> without a <code>filter</code>, the search box above would fire one request for the empty string on page load.',
+      '<code>toObservable</code> also emits the signal\'s <b>starting</b> value once, when its effect first runs. <b>Why:</b> without the <code>q ? … : of([])</code> check, the search box above would fire one request for the empty string on page load.',
       'If all you need is "fetch when this signal changes", look at <code>httpResource</code> (stable in v22). <b>Why:</b> it reads the signals directly and gives you value, loading and error signals, with no bridge in either direction.'
     ],
 

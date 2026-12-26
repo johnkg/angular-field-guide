@@ -70,7 +70,7 @@ import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
       </div>
 
       <div ngTabPanel value="overview">
-        <ng-template ngTabContent>…</ng-template>  <!-- rendered on first open -->
+        <ng-template ngTabContent>…</ng-template>  <!-- exists only while open -->
       </div>
       <div ngTabPanel value="specs">
         <ng-template ngTabContent>…</ng-template>
@@ -102,7 +102,7 @@ export class ProductTabs {}` },
     tips: [
       'Style state through the ARIA attributes, for example <code>[aria-selected=\'true\']</code>. <b>Why:</b> the look can then never disagree with what the screen reader announces, because both read the same attribute.',
       'Add CSS that hides panels marked <code>inert</code>. <b>Why:</b> the directive removes hidden panels from the accessibility tree and from focus, but being headless it does not hide them visually.',
-      'Use <code>selectionMode="explicit"</code> when a panel is expensive to render. <b>Why:</b> with <code>follow</code>, every ArrowRight through the list renders the panel it passes.',
+      'Use <code>selectionMode="explicit"</code> when a panel is expensive to render. <b>Why:</b> with <code>follow</code>, every ArrowRight through the list renders the panel it passes and removes the one it left. Add <code>[preserveContent]="true"</code> to a panel to keep its content once opened.',
       'Choose Angular Aria for a custom design and Angular Material for ready-made components. <b>Why:</b> Aria has no styles at all; Material gives you finished visuals, and fighting its styles costs more than writing your own CSS here.',
       'Test with the shipped harnesses, for example <code>TabsHarness</code> from <code>@angular/aria/tabs/testing</code>. <b>Why:</b> tests then select tabs the way users do and survive markup changes.'
     ],

@@ -42,7 +42,7 @@
         { caption: 'A watcher was dirty, so the loop runs again. Pass 2 finds nothing changed, the model is stable, and the digest stops.',
           meters: M(1, 2, 4), nodes: n({ key: { val: "'A'" }, scope: { val: "'A'" }, dig: { val: 'pass 2', s: 'ok' }, w1: { val: 'clean', s: 'ok' }, w2: { val: 'clean', s: 'ok' }, dom: { val: 'Hello A' } }),
           edges: edges({ d1: 'pulse', d2: 'pulse', wd: 'dim' }) },
-        { caption: 'The next key repeats all of it. Two watchers is cheap; 3,000 watchers means 3,000 checks per pass, and usually more than one pass, per keystroke. That is why <code>ng-model-options</code> debounce and fewer watchers matter.',
+        { caption: 'The next key repeats all of it. Two watchers is cheap; 3,000 watchers means up to 3,000 checks per pass, and usually more than one pass, per keystroke. That is why <code>ng-model-options</code> debounce and fewer watchers matter.',
           meters: M(2, 4, 8, 'bad'), nodes: n({ key: { val: "'b'", s: 'hot' }, ngm: { s: 'hot' }, scope: { val: "'Ab'", s: 'hot' }, dig: { val: 'again', s: 'hot' }, w1: { val: 'no re-render' }, w2: { val: 'dirty', s: 'bad' }, dom: { val: 'Hello Ab', s: 'ok' } }),
           edges: edges({ kn: 'pulse', ns: 'pulse', nd: 'pulse', d1: 'pulse', d2: 'pulse', wd: 'pulse' }) }
       ]
@@ -57,6 +57,7 @@
        leaving the field commits at once -->
   <input ng-model="vm.query"
          ng-model-options="{
+           updateOn: 'default blur',
            debounce: { 'default': 300, 'blur': 0 }
          }">
 
@@ -100,11 +101,11 @@ export class Search {
       'Count your watchers before tuning anything, for example with a small snippet in the DevTools console that walks the scopes and adds up <code>$$watchers</code>. <b>Why:</b> digest cost grows with the number of watchers, so that number tells you whether typing lag is a binding problem.'
     ],
 
-    gotcha: 'A watcher that changes the value it watches (or a function in the template that returns a new object every time) keeps the digest dirty. After 10 passes AngularJS gives up and throws <code>10 $digest() iterations reached. Aborting!</code> Template expressions must return the same value when nothing has changed.',
+    gotcha: 'A watcher that changes the value it watches (or a function in the template that returns a new object every time) keeps the digest dirty. After 10 re-runs AngularJS gives up and throws <code>10 $digest() iterations reached. Aborting!</code> Template expressions must return the same value when nothing has changed.',
 
     quiz: [
-      { q: 'The user types one character into an ng-model input. Which watchers does the digest check?', options: ['Only the watcher bound to that input', 'Only watchers in the same controller', 'Every watcher in the app, at least once per pass', 'None; ng-model updates the DOM directly'], answer: 2, why: 'ng-model calls $apply, which runs $rootScope.$digest(). That walks every scope from the root and checks every watcher until a pass finds nothing dirty.' },
-      { q: 'Why does a digest usually run at least two passes?', options: ['One pass for the view, one for the model', 'Any dirty watcher triggers another pass to make sure nothing else changed as a result', 'AngularJS always runs exactly two', 'The second pass is for one-time bindings'], answer: 1, why: 'A watcher\'s listener can change other values. AngularJS keeps looping until a full pass finds no dirty watchers, up to 10 passes.' },
+      { q: 'The user types one character into an ng-model input. Which watchers does the digest check?', options: ['Only the watcher bound to that input', 'Only watchers in the same controller', 'Every watcher in the app, at least once', 'None; ng-model updates the DOM directly'], answer: 2, why: 'ng-model calls $apply, which runs $rootScope.$digest(). That walks every scope from the root and checks every watcher, then repeats until nothing is dirty.' },
+      { q: 'Why does a digest usually run at least two passes?', options: ['One pass for the view, one for the model', 'Any dirty watcher triggers another pass to make sure nothing else changed as a result', 'AngularJS always runs exactly two', 'The second pass is for one-time bindings'], answer: 1, why: 'A watcher\'s listener can change other values. AngularJS keeps looping until nothing is dirty, and gives up after 10 re-runs.' },
       { q: 'A jQuery click handler sets vm.count = 5, but {{ vm.count }} still shows the old value. What is the fix?', options: ['Add track by', 'Use ng-show instead', 'Call $scope.$watch', 'Wrap the change in $scope.$apply()'], answer: 3, why: 'The handler runs outside AngularJS, so no digest starts. $apply runs the change and then a digest, which updates the bindings.' }
     ]
   });

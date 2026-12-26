@@ -1,13 +1,13 @@
 AFG.lesson({
   id: 'cli-serve',
   lead: '<code>ng serve</code> builds the app in memory, serves it at <code>http://localhost:4200</code> and rebuilds on every save. With hot module replacement (HMR), a template or style edit swaps in place instead of reloading the page.',
-  why: 'A full page reload throws away everything on screen: half-filled forms, open dialogs, the step of a wizard you clicked through. HMR keeps that state when you change a template or a style, so you see the change without redoing the setup each time.',
+  why: 'A full page reload throws away everything on screen: half-filled forms, open dialogs, the step of a wizard you clicked through. HMR keeps what lives in the component class when you change a template or a style, so you see the change without redoing the setup each time. Text that exists only in the DOM, in an input bound to nothing, is still lost when its template changes.',
 
   visual: {
     interval: 2600,
     captions: [
       'Both start the dev server. Output is a sample: sizes and timings vary.',
-      'In the browser you type 8 characters into a checkout form. Neither terminal prints anything; the state lives in the page.',
+      'In the browser you type 8 characters into a checkout form that is bound to a signal. Neither terminal prints anything; the state lives in the page.',
       'Edit <code>checkout.html</code>. HMR swaps the template and the 8 characters stay; without HMR the whole page reloads and the form is empty.',
       'Edit <code>checkout.css</code>. Same story: HMR patches the styles in place, live reload starts the page over.',
       'Edit <code>checkout.ts</code>. HMR covers templates and styles only, so a class change reloads the page in both.'
@@ -19,7 +19,7 @@ AFG.lesson({
             { t: 'dim', text: 'Watch mode enabled. Watching for file changes...' }, { t: 'out', text: '  ➜  Local:   http://localhost:4200/' }] },
         { meters: [{ label: 'full reloads', value: 0 }, { label: 'typed chars kept', value: 8, tone: 'good' }] },
         { add: [{ t: 'dim', text: 'checkout.html changed' }, { t: 'ok', text: 'Component update sent to client(s).' }] },
-        { add: [{ t: 'dim', text: 'checkout.css changed' }, { t: 'ok', text: 'Component update sent to client(s).' }] },
+        { add: [{ t: 'dim', text: 'checkout.css changed' }, { t: 'ok', text: 'Stylesheet update sent to client(s).' }] },
         { meters: [{ label: 'full reloads', value: 1, tone: 'bad' }, { label: 'typed chars kept', value: 0 }],
           add: [{ t: 'dim', text: 'checkout.ts changed' }, { t: 'warn', text: 'Page reload sent to client(s).' }] }
       ] },

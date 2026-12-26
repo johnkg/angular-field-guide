@@ -46,16 +46,16 @@
     },
 
     code: [
-      { label: 'AngularJS 1.x', lang: 'ts', src: `// < one-way in, & callback out, = two-way (watched every digest)
+      { label: 'AngularJS 1.x', lang: 'ts', src: `// @ text, < one-way in, & callback out, = two-way (watched every digest)
 angular.module('shop').component('cartLine', {
-  bindings: { qty: '<', onRemove: '&', open: '=' },
+  bindings: { sku: '@', qty: '<', onRemove: '&', open: '=' },
   template: '<span>{{ $ctrl.qty }}</span>' +
             '<button ng-click="$ctrl.onRemove({ sku: $ctrl.sku })">x</button>' +
             '<button ng-click="$ctrl.open = !$ctrl.open">details</button>'
 });
 
 // parent template:
-// <cart-line qty="vm.qty" on-remove="vm.drop(sku)" open="vm.open"></cart-line>` },
+// <cart-line sku="sku-7" qty="vm.qty" on-remove="vm.drop(sku)" open="vm.open"></cart-line>` },
       { label: 'Angular v22', lang: 'ts', src: `// cart-line.ts
 import { Component, computed, input, model, output } from '@angular/core';
 
@@ -95,7 +95,7 @@ label = input('', { alias: 'ariaLabel' });` }
     tips: [
       'Use <code>input.required&lt;T&gt;()</code> for values the child cannot work without. <b>Why:</b> the build fails when a parent forgets to pass it, instead of the child quietly rendering <code>undefined</code>.',
       'Derive from inputs with <code>computed</code>, not by copying them in <code>ngOnChanges</code>. <b>Why:</b> a computed is always in step with its input, so there is no second copy that can go stale.',
-      'Add <code>transform: booleanAttribute</code> to boolean inputs. <b>Why:</b> a bare attribute like <code>&lt;app-toggle disabled&gt;</code> passes an empty string, which would otherwise be falsy.',
+      'Add <code>transform: booleanAttribute</code> to boolean inputs. <b>Why:</b> a bare attribute like <code>&lt;app-toggle disabled&gt;</code> passes an empty string. Without the transform the build fails with a type error, or the input is falsy when strict templates are off.',
       'Reach for <code>model()</code> only when the child really owns part of the state, like an open flag or a picked value. <b>Why:</b> every two-way binding is a second writer, and plain input plus output keeps the data flow easier to trace.'
     ],
 

@@ -39,7 +39,7 @@
         'The component is created and its controller (or constructor) runs first, before any binding or input has a value, so nothing in here can read <code>$ctrl.order</code> yet (times are illustrative).',
         'The bindings are assigned, the first <code>$onChanges</code> / <code>ngOnChanges</code> reports them with <code>isFirstChange()</code> true, and then <code>$onInit</code> / <code>ngOnInit</code> runs with every value in place.',
         'Once the element and its children are linked, <code>$postLink</code> runs, which is the place for DOM work; in Angular use <code>afterNextRender</code> (or <code>ngAfterViewInit</code>).',
-        'The parent passes a <b>new</b> order object and the change hook fires on both sides, but pushing into the existing <code>order.lines</code> calls no hook at all, because only the reference is compared.',
+        'The parent passes a <b>new</b> order object and the change hook fires on both sides, but pushing into the existing <code>order.lines</code> does not call it, because only the reference is compared.',
         'When <code>ng-if</code> / <code>@if</code> removes the component, <code>$onDestroy</code> / <code>ngOnDestroy</code> runs, which is your one chance to cancel timers and remove listeners.'
       ],
       lanes: [
@@ -117,7 +117,7 @@ export class OrderPanel {
 
     tips: [
       'Put startup code in <code>$onInit</code>, not in the controller function body. <b>Why:</b> since 1.6 bindings are assigned after the controller is constructed (1.7 removed the switch to change that), so the body sees <code>undefined</code> and code that worked on 1.5 breaks after an upgrade.',
-      'Cancel every <code>$interval</code>, <code>$timeout</code>, <code>$rootScope.$on</code> listener and DOM listener in <code>$onDestroy</code>. <b>Why:</b> none of them belong to the component\'s scope, so they keep firing after removal and keep the controller, and everything it references, in memory.',
+      'Cancel every <code>$interval</code>, <code>$timeout</code>, <code>$rootScope.$on</code> listener and <code>window</code> or <code>document</code> listener in <code>$onDestroy</code>. <b>Why:</b> none of them belong to the component\'s scope, so they still fire after removal and keep the controller, and everything it references, in memory.',
       'Use <code>$doCheck</code> only when you must notice in-place edits, and keep it tiny. <b>Why:</b> it runs on every digest, so anything slow in it slows every keystroke on the page. Passing a new object is cheaper.',
       'Write new UI as <code>.component()</code> rather than <code>.directive()</code>. <b>Why:</b> the isolate scope and <code>$ctrl</code> remove the scope-inheritance bugs, and each component maps to one Angular component when you migrate.'
     ],

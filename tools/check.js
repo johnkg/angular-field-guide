@@ -82,6 +82,32 @@ if (AFG) {
       if (!q.why) fail('lesson "' + id + '" quiz ' + (n + 1) + ' has no why');
     });
   }
+  const bugIds = new Set();
+  (AFG.bugs || []).forEach((b) => {
+    if (bugIds.has(b.id)) fail('bugs.js: duplicate id "' + b.id + '"');
+    bugIds.add(b.id);
+    for (const k of ['title', 'task', 'code', 'hint', 'why']) if (!b[k]) fail('bugs.js "' + b.id + '" has no ' + k);
+    for (const k of ['task', 'hint', 'why']) if (/<(?!\/?(code|b|i|em|strong)>)/.test(b[k] || '')) fail('bugs.js "' + b.id + '" ' + k + ': raw "<" (escape as &lt;)');
+    if (!byId.has(b.lesson)) fail('bugs.js "' + b.id + '" names unknown lesson "' + b.lesson + '"');
+    if (!AFG.tracks.some((t) => t.id === b.track)) fail('bugs.js "' + b.id + '": unknown track "' + b.track + '"');
+    const l = AFG.bugLines(b);
+    if (!l.broken.some((x) => x.bug)) fail('bugs.js "' + b.id + '" marks no bug line (»)');
+    if (!l.diff.some((x) => x.mark === '+')) fail('bugs.js "' + b.id + '" has no fix line (+)');
+  });
+  const errIds = new Set();
+  (AFG.errors || []).forEach((e) => {
+    if (errIds.has(e.id)) fail('errors.js: duplicate id "' + e.id + '"');
+    errIds.add(e.id);
+    for (const k of ['title', 'msg', 'match', 'cause', 'fix', 'why']) if (!e[k]) fail('errors.js "' + e.id + '" has no ' + k);
+    if (!['ajs', 'ng', 'rx', 'cli'].includes(e.fw)) fail('errors.js "' + e.id + '": unknown fw "' + e.fw + '"');
+    if (!byId.has(e.lesson)) fail('errors.js "' + e.id + '" names unknown lesson "' + e.lesson + '"');
+    for (const k of ['cause', 'fix', 'why']) if (/<(?!\/?(code|b|i|em|strong)>)/.test(e[k] || '')) fail('errors.js "' + e.id + '" ' + k + ': raw "<" (escape as &lt;)');
+  });
+  (AFG.changes || []).forEach((c, n) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || '')) fail('changelog entry ' + (n + 1) + ': date must be YYYY-MM-DD');
+    if (n && c.date > AFG.changes[n - 1].date) fail('changelog entry ' + (n + 1) + ' is out of order (newest first)');
+    (c.lessons || []).forEach((id) => { if (!byId.has(id)) fail('changelog ' + c.date + ' names unknown lesson "' + id + '"'); });
+  });
   console.log('Lessons: ' + Object.keys(AFG.content).length + ' written / ' + AFG.manifest.length + ' planned');
 }
 

@@ -105,7 +105,7 @@ export class UserApi {
     tips: [
       'Use <code>/api/**</code> rather than <code>/api</code>. <b>Why:</b> the plain prefix also matches <code>/api-docs</code> and similar paths, so pages you meant the dev server to serve get sent to the backend.',
       'Add <code>"changeOrigin": true</code> when the backend checks the <code>Host</code> header (IIS Express, virtual hosts, cloud APIs). <b>Why:</b> otherwise it sees <code>localhost:4200</code> as the host and may answer 400 or 404.',
-      'Set <code>"secure": false</code> for a local HTTPS backend with a self-signed certificate. <b>Why:</b> the proxy refuses untrusted certificates by default, and the call fails with no response in the browser.',
+      'Set <code>"secure": false</code> for a local HTTPS backend with a self-signed certificate. <b>Why:</b> the proxy refuses untrusted certificates by default, so the browser gets a 502 and the terminal logs an <code>http proxy error</code>.',
       'Pick the backend through an environment variable in a <code>proxy.conf.js</code> if the team points at different servers. <b>Why:</b> one checked-in file then works for everyone, instead of local edits that get committed by accident.'
     ],
 

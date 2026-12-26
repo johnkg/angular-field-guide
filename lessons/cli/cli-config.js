@@ -68,6 +68,9 @@ angular.module('app', ['app.config'])
   .run((apiUrl) => console.log('API at', apiUrl));` },
       { label: 'angular.json (v22)', lang: 'json', src: `"build": {
   "builder": "@angular/build:application",
+  "options": {
+    "define": { "BUILD_LABEL": "'release'" }
+  },
   "configurations": {
     "production": {
       "budgets": [{ "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" }],
@@ -121,7 +124,7 @@ export class Footer {
     tips: [
       'Always import the base <code>environment.ts</code>, never <code>environment.development.ts</code>. <b>Why:</b> <code>fileReplacements</code> only swaps the base file; importing the variant directly ships development values to production.',
       'Never put secrets in environment files or <code>define</code>. <b>Why:</b> both end up as plain text in the JavaScript every visitor downloads. Keep API keys on the server.',
-      'Give each <code>define</code> constant a <code>declare const</code> in a <code>.d.ts</code> file. <b>Why:</b> without it TypeScript reports "Cannot find name" and the build fails before the value is ever replaced.',
+      'Give each <code>define</code> constant a <code>declare const</code> in a <code>.d.ts</code> file. <b>Why:</b> without it TypeScript reports "Cannot find name" and the build fails before the value is ever replaced. Set a value in the base <code>options</code> too: a configuration without one would crash with a <code>ReferenceError</code> in the browser.',
       'For one build that runs in many places (dev, test, prod servers), load a <code>config.json</code> at startup with <code>provideAppInitializer</code> instead. <b>Why:</b> configurations are baked in at build time, so each environment would otherwise need its own build.'
     ],
 

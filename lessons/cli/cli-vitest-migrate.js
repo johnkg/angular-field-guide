@@ -13,25 +13,27 @@ AFG.lesson({
           { t: 'ok', text: 'TOTAL: 48 SUCCESS' }] },
       { caption: 'The config migration switches the test target to <code>@angular/build:unit-test</code>, swaps <code>jasmine</code> for <code>vitest/globals</code> in tsconfig, deletes a default <code>karma.conf.js</code> and adds <code>vitest</code>.',
         meters: [{ label: 'runner', value: 'Vitest', tone: 'good' }],
-        files: ['+ angular.json', '+ tsconfig.spec.json', '+ package.json', 'src/app/cart/cart-store.spec.ts'],
+        files: ['~ angular.json', '- karma.conf.js', '~ tsconfig.spec.json', '~ package.json', 'src/app/cart/cart-store.spec.ts'],
         add: [{ t: 'cmd', text: 'ng update @angular/cli --name migrate-karma-to-vitest' },
           { t: 'dim', text: '--- Karma to Vitest Migration Summary ---' }, { t: 'out', text: 'Projects migrated: 1' }, { t: 'out', text: '  - shop' },
           { t: 'ok', text: 'DELETE karma.conf.js' }, { t: 'ok', text: 'UPDATE angular.json' }, { t: 'ok', text: 'UPDATE tsconfig.spec.json' }, { t: 'ok', text: 'UPDATE package.json' }] },
       { caption: 'The first run stops before any test: Vitest needs a DOM emulator in Node, and the migration does not install one.',
+        files: ['angular.json', 'tsconfig.spec.json', '~ package.json', 'src/app/cart/cart-store.spec.ts'],
         add: [{ t: 'cmd', text: 'ng test' }, { t: 'err', text: 'A DOM environment is required for non-browser tests. Please install either "jsdom" or "happy-dom".' },
           { t: 'cmd', text: 'npm install --save-dev jsdom' }, { t: 'ok', text: 'added 43 packages in 4s' }] },
       { caption: 'Now the build fails on the specs themselves: with Jasmine types gone, <code>jasmine.createSpyObj</code> and bare <code>spyOn</code> no longer exist.',
+        files: ['angular.json', 'tsconfig.spec.json', 'package.json', 'src/app/cart/cart-store.spec.ts'],
         add: [{ t: 'cmd', text: 'ng test' }, { t: 'err', text: "✘ [ERROR] TS2304: Cannot find name 'jasmine'." }, { t: 'dim', text: '    src/app/cart/cart-store.spec.ts:9:10' },
           { t: 'err', text: "✘ [ERROR] TS2304: Cannot find name 'spyOn'." }, { t: 'dim', text: '    src/app/cart/cart-store.spec.ts:21:17' }] },
       { caption: 'The refactor schematic converts the specs, writes a report file, and leaves a TODO where Vitest has no direct equivalent (here <code>withArgs</code>).',
         meters: [{ label: 'TODOs', value: 3, tone: 'warn' }],
-        files: ['angular.json', 'tsconfig.spec.json', 'package.json', '+ src/app/cart/cart-store.spec.ts', '+ jasmine-vitest-20261207T093012345Z.md'],
+        files: ['angular.json', 'tsconfig.spec.json', 'package.json', '~ src/app/cart/cart-store.spec.ts', '+ jasmine-vitest-20261207T093012345Z.md'],
         add: [{ t: 'cmd', text: 'ng g @schematics/angular:refactor-jasmine-vitest' }, { t: 'out', text: 'Jasmine to Vitest Refactoring Summary:' },
           { t: 'out', text: '- 31 test file(s) scanned.' }, { t: 'out', text: '- 24 file(s) transformed.' }, { t: 'out', text: '- 7 file(s) skipped (no changes needed).' },
           { t: 'warn', text: '- 3 TODO(s) added for manual review:' }, { t: 'warn', text: '  - 2x withArgs' }, { t: 'warn', text: '  - 1x addMatchers' }] },
       { caption: 'Fix the three TODOs by hand, run once, then remove the Karma packages so nobody can wire them back in.',
         meters: [{ label: 'TODOs', value: 0, tone: 'good' }],
-        files: ['angular.json', 'tsconfig.spec.json', '+ package.json', 'src/app/cart/cart-store.spec.ts'],
+        files: ['angular.json', 'tsconfig.spec.json', '~ package.json', 'src/app/cart/cart-store.spec.ts'],
         add: [{ t: 'cmd', text: 'ng test --no-watch' }, { t: 'ok', text: ' Test Files  31 passed (31)' }, { t: 'ok', text: '      Tests  48 passed (48)' },
           { t: 'cmd', text: 'npm uninstall karma karma-chrome-launcher karma-coverage karma-jasmine karma-jasmine-html-reporter jasmine-core @types/jasmine' }] }
     ]
@@ -107,7 +109,8 @@ describe('CartStore', () => {
   }
 }
 // test-only build options (assets, styles, polyfills...) moved into a
-// "testing" configuration of the build target, because unit-test has none of its own
+// "testing" configuration of the build target, because unit-test has no assets or styles
+// options of its own
 
 // tsconfig.spec.json
 "compilerOptions": {
@@ -162,7 +165,7 @@ describe('CartStore search', () => {
     'Commit between the two steps: config migration, then spec refactor. <b>Why:</b> the spec diff can touch hundreds of files. Kept separate, a reviewer can tell config fallout from spec fallout.',
     'Read the generated <code>jasmine-vitest-*.md</code> report before deleting it. <b>Why:</b> it lists every TODO with file and line. That is the whole manual to-do list, and nothing else in the diff needs that level of attention.',
     'Libraries are skipped by the config migration, which only handles application projects. <b>Why:</b> a workspace with libs can end up half-migrated. Check the summary\'s "skipped" lines and move the library test targets by hand.',
-    'Leaning on <code>fakeAsync</code>? Add <code>zone.js/plugins/vitest-patch</code> to the test polyfills as a bridge. <b>Why:</b> it keeps those tests running now, but it keeps zone.js in the test build, so plan to move them to Vitest fake timers.'
+    'Leaning on <code>fakeAsync</code>? Add <code>zone.js/plugins/vitest-patch</code> (zone.js 0.16.2 or newer) to the test polyfills as a bridge. <b>Why:</b> it keeps those tests running now, but it keeps zone.js in the test build, so plan to move them to Vitest fake timers.'
   ],
 
   gotcha: 'The silent difference: a bare <code>spyOn(obj, \'save\')</code> in Jasmine <b>replaces</b> the method, while <code>vi.spyOn(obj, \'save\')</code> <b>calls the real one</b>. Converted by hand without <code>.mockReturnValue(undefined)</code> (or <code>.mockImplementation()</code>), the test suddenly makes real HTTP calls or writes to storage, and still passes. The schematic adds the stub for you; hand-written conversions often forget it.',

@@ -53,9 +53,9 @@ AFG.lesson({
       "command": "npx",
       "args": [
         "-y", "@angular/cli", "mcp",
-        "--read-only",            // only tools that don't change the project
-        "--local-only",           // only tools that need no internet
-        "--root", "C:/src/shop"   // v22.2+: limit file access to this folder (repeatable)
+        "--read-only",
+        "--local-only",
+        "--root", "C:/src/shop"
       ]
     }
   }
@@ -86,7 +86,7 @@ run_target                      build, test, lint, e2e, any target
 
   tips: [
     'Commit the MCP config file (<code>.vscode/mcp.json</code> and so on) to the repo. <b>Why:</b> every teammate\'s agent then gets the same tools and flags. An agent without them falls back to guessing shell commands.',
-    'Give agents <code>run_target</code> rather than shell access for build and test. <b>Why:</b> for the official builders it runs tests headless with watch off and returns the output path. Agent-driven <code>ng test</code> in a shell often hangs in watch mode until it times out.',
+    'Give agents <code>run_target</code> rather than shell access for build and test. <b>Why:</b> for the official builders it runs tests headless with watch off and returns the output path. In a shell, <code>ng test</code> stays in watch mode and hangs when the project uses the older Karma builder or the shell acts as a real terminal.',
     'Let <code>list_projects</code> tell the agent the test framework. <b>Why:</b> it reports Jasmine, Jest or Vitest per project. Otherwise agents write <code>jasmine.createSpy</code> into a Vitest project, or <code>vi.fn()</code> into a Karma one.',
     'Use <code>onpush_zoneless_migration</code> for zoneless work. <b>Why:</b> it returns one change at a time for a file or folder. The agent applies it, runs the tests and asks again, so a large migration doesn\'t land as one unreviewable diff.'
   ],

@@ -1,12 +1,12 @@
 (function () {
-  /* The same UpgradeModule hybrid, with and without zone.js. Angular-owned rows use the violet 'onpush' look.
+  /* The same UpgradeModule hybrid, with and without zone.js. `owner` colours the left edge of each row.
      s: 'check' = refreshed this step, 'dirty' = broken or stale, 'skip' = not checked, 'dim' = never ran. */
   const R = {
-    mod: (o) => Object.assign({ k: 'mod', d: 0, label: '@NgModule AppModule (imports UpgradeModule)', badge: 'NgZone' }, o),
-    shell: (o) => Object.assign({ k: 'shell', d: 1, label: '<app-shell>', badge: 'AngularJS' }, o),
-    list: (o) => Object.assign({ k: 'list', d: 2, label: '<order-list>  {{ $ctrl.orders.length }}', badge: 'AngularJS' }, o),
-    badge: (o) => Object.assign({ k: 'badge', d: 2, label: '<user-badge [user]="$ctrl.user">', badge: 'Angular', s: 'onpush' }, o),
-    chart: (o) => Object.assign({ k: 'chart', d: 2, label: '<sales-chart>', badge: 'Angular', s: 'onpush' }, o)
+    mod: (o) => Object.assign({ k: 'mod', d: 0, label: '@NgModule AppModule (imports UpgradeModule)', owner: 'ng', badge: 'NgZone' }, o),
+    shell: (o) => Object.assign({ k: 'shell', d: 1, label: '<app-shell>', owner: 'ajs', badge: 'AngularJS' }, o),
+    list: (o) => Object.assign({ k: 'list', d: 2, label: '<order-list>  {{ $ctrl.orders.length }}', owner: 'ajs', badge: 'AngularJS' }, o),
+    badge: (o) => Object.assign({ k: 'badge', d: 2, label: '<user-badge [user]="$ctrl.user">', owner: 'ng', badge: 'Angular' }, o),
+    chart: (o) => Object.assign({ k: 'chart', d: 2, label: '<sales-chart>', owner: 'ng', badge: 'Angular' }, o)
   };
   const tree = (o) => [R.mod(o.mod), R.shell(o.shell), R.list(o.list), R.badge(o.badge), R.chart(o.chart)];
   const m = (zone, stale, tone) => [{ label: 'zone.js', value: zone }, { label: 'stale views', value: stale, tone }];
@@ -25,8 +25,8 @@
     { meters: m('removed', 0, 'good'), nodes: tree({ mod: { note: '(click) → scheduler tick → afterTick' }, shell: { s: 'check' }, list: { s: 'check', badge: 'bridge $digest' }, badge: { s: 'check' }, chart: { s: 'check', badge: 'clicked' } }) },
     { meters: m('removed', 1, 'bad'), nodes: tree({ mod: { note: 'jQuery callback, no $apply' }, shell: { s: 'dim' }, list: { s: 'dirty', badge: 'stale', note: 'nothing started a digest' }, badge: { s: 'dim' }, chart: { s: 'skip' } }) },
     { meters: m('removed', 0, 'good'), nodes: [
-      { k: 'boot', d: 0, label: 'bootstrapApplication(App, appConfig)', badge: 'zoneless', s: 'focus', note: 'AngularJS is gone: the documented path' },
-      { k: 'orders', d: 1, label: '<app-orders>  {{ orders().length }}', badge: 'Angular', s: 'check', note: 'signal changed: refreshed' },
+      { k: 'boot', d: 0, label: 'bootstrapApplication(App, appConfig)', owner: 'ng', badge: 'zoneless', s: 'focus', note: 'AngularJS is gone: the documented path' },
+      { k: 'orders', d: 1, label: '<app-orders>  {{ orders().length }}', owner: 'ng', badge: 'Angular', s: 'check', note: 'signal changed: refreshed' },
       R.badge({ d: 1, label: '<user-badge [user]="user()">', s: 'skip', badge: 'Angular, not dirty' }),
       R.chart({ d: 1, s: 'skip', badge: 'Angular, not dirty' })
     ] }
@@ -111,7 +111,7 @@ bootstrapApplication(App, {
       'Do not plan "go zoneless" as a hybrid milestone. <b>Why:</b> the documented hybrid setups run on NgZone, and the bridge between the two frameworks is driven by zone turns; zoneless is the step after removing AngularJS.',
       'While the hybrid lives, replace <code>setTimeout</code>, native promises and third-party callbacks in AngularJS code with <code>$timeout</code>, <code>$q</code>/<code>$http</code> or an explicit <code>$apply</code>. <b>Why:</b> under zone.js these work by luck; each one becomes a stale view once zone.js is removed.',
       'Write new Angular code zoneless-ready now: signals, inputs, <code>output()</code>, <code>async</code> pipe. <b>Why:</b> v22 components are OnPush by default, so a plain field set in a callback is already stale today; code that renders correctly now needs no change when the zone goes.',
-      '<code>downgradeModule()</code> given a bootstrap function (not an NgModule class) boots with Angular\'s default, which is zoneless since v21. <b>Why:</b> it does not add zone change detection itself; that is fine only if the Angular side is zoneless-ready, because nothing else will tick it.',
+      '<code>downgradeModule()</code> given a bootstrap function (not an NgModule class) boots with Angular\'s default, which is zoneless since v21. <b>Why:</b> it does not add zone change detection itself; that is fine only if the Angular side is zoneless-ready, because no zone turn will tick it: only signals, events and AngularJS digests will.',
       'After going zoneless, still seeing zone.js in the bundle? <b>Why:</b> <code>provideZonelessChangeDetection()</code> warns NG0914 in dev mode when zone.js is loaded; remove it from <code>polyfills</code> in <code>angular.json</code> for both build and test.'
     ],
 

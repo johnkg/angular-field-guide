@@ -30,13 +30,12 @@ AFG.lesson({
     { label: 'Generated user-card.ts', lang: 'ts', src: `import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-user-card',
   imports: [],
+  selector: 'app-user-card',
+  styleUrl: './user-card.css',
   templateUrl: './user-card.html',
-  styleUrl: './user-card.css'
 })
 export class UserCard {
-
 }` },
     { label: 'AngularJS 1.x (by hand)', lang: 'js', src: `// no CLI: every file, name and registration was manual
 angular.module('app').component('userCard', {

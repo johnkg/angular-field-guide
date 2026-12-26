@@ -1,7 +1,7 @@
 (function () {
-  /* Two host pages get the same Angular custom element. Rows owned by Angular use the violet 'onpush' look.
+  /* Two host pages get the same Angular custom element. `owner` colours the left edge of rows that belong to a framework.
      Left: an AngularJS template binds with ng-prop-* / ng-on-*. Right: a server-rendered page uses attributes and plain JS. */
-  const ng = (k, d, label, o) => Object.assign({ k, d, label, s: 'onpush', badge: 'Angular view' }, o || {});
+  const ng = (k, d, label, o) => Object.assign({ k, d, label, owner: 'ng', badge: 'Angular view' }, o || {});
   const view = (pre, o) => [
     ng(pre + 'h', 2, '<h3>Order {{ orderId() }}</h3>', o && o.h),
     ng(pre + 'p', 2, '<p>{{ o.total | currency: currency() }}</p>', o && o.p),
@@ -11,10 +11,10 @@
 
   /* Lane A: AngularJS page, no ngUpgrade */
   const pageA = [
-    { k: 'a0', d: 0, label: '<order-page>', badge: 'AngularJS' },
-    { k: 'a1', d: 1, label: '<h2>Order {{ $ctrl.order.id }}</h2>', badge: 'AngularJS' }
+    { k: 'a0', d: 0, label: '<order-page>', owner: 'ajs', badge: 'AngularJS' },
+    { k: 'a1', d: 1, label: '<h2>Order {{ $ctrl.order.id }}</h2>', owner: 'ajs', badge: 'AngularJS' }
   ];
-  const hostA = (o) => Object.assign({ k: 'a2', d: 1, label: '<order-summary ng-prop-order="$ctrl.order" ng-on-checkout="$ctrl.pay($event.detail)">', badge: 'host: AngularJS' }, o);
+  const hostA = (o) => Object.assign({ k: 'a2', d: 1, label: '<order-summary ng-prop-order="$ctrl.order" ng-on-checkout="$ctrl.pay($event.detail)">', owner: 'ajs', badge: 'host: AngularJS' }, o);
   const ajs = [
     { meters: m(0, 'digests', 0), nodes: pageA.concat([hostA({ s: 'dim', badge: 'unknown tag', note: 'script not loaded: an empty HTMLElement' })]) },
     { meters: m(1, 'digests', 0), nodes: pageA.concat([hostA({ s: 'focus', badge: 'upgraded' })], view('a', { h: { s: 'new' }, p: { s: 'new' }, b: { s: 'new' } })) },
@@ -28,10 +28,10 @@
   const hostB = (o) => Object.assign({ k: 'b1', d: 1, label: '<order-summary order-id="42" currency="EUR">', badge: 'host: page' }, o);
   const plain = [
     { meters: m(0, 'order input', 'unset'), nodes: pageB.concat([hostB({ s: 'dim', badge: 'unknown tag', note: 'attributes wait on the element' })]) },
-    { meters: m(1, 'order input', 'unset', 'warn'), nodes: pageB.concat([hostB({ s: 'focus', badge: 'upgraded', note: "orderId = '42' (always a string)" })], view('b', { h: { s: 'new' }, p: { s: 'new', note: 'no order yet: @if hides it' }, b: { s: 'new' } })) },
+    { meters: m(1, 'order input', 'unset', 'warn'), nodes: pageB.concat([hostB({ s: 'focus', badge: 'upgraded', note: "orderId = '42' (always a string)" })], view('b', { h: { s: 'new' }, p: { s: 'dim', note: 'no order yet: @if hides it' }, b: { s: 'dim', note: 'inside the same @if' } })) },
     { meters: m(1, 'order input', 'object', 'good'), nodes: pageB.concat([hostB({ note: 'el.order = { id, total }: objects go through properties' })], view('b', { p: { s: 'check', badge: 'setInput → refreshed' } })) },
     { meters: m(1, 'order input', 'object', 'good'), nodes: pageB.concat([hostB({ badge: 'CustomEvent checkout', note: "el.addEventListener('checkout', e => pay(e.detail))" })], view('b', { b: { s: 'focus' } })) },
-    { meters: m(1, 'order input', 'lost', 'bad'), nodes: pageB.concat([hostB({ s: 'dirty', badge: 'inputs lost', note: 'removed, re-appended 1 s later: fresh component' })], view('b', { h: { s: 'new' }, p: { s: 'dirty', note: 'el.order not re-applied' }, b: { s: 'new' } })) }
+    { meters: m(1, 'order input', 'lost', 'bad'), nodes: pageB.concat([hostB({ s: 'dirty', badge: 'inputs lost', note: 'removed, re-appended 1 s later: fresh component' })], view('b', { h: { s: 'new' }, p: { s: 'dirty', note: 'el.order not re-applied: hidden' }, b: { s: 'dim', note: 'inside the same @if' } })) }
   ];
 
   AFG.lesson({

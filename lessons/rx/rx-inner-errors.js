@@ -41,7 +41,7 @@
           { t: 25, meters: M('alive', 'user 1') },
           { t: 45, meters: M('alive', 'fallback', 'good', 'warn') },
           { t: 80, meters: M('alive', 'user 3', 'good', 'good') },
-          { t: 100, meters: M('alive', 'user 1 (stale)', 'good', 'bad'), streams: [
+          { t: 50, meters: M('alive', 'user 1 (stale)', 'good', 'bad'), streams: [
             ids(false),
             { label: 'GET', op: 'get(id)', items: [{ t: 20, v: 'u1' }, { t: 40, k: 'e' }, { t: 70, v: 'u3' }] },
             { label: 'out', op: 'switchMap(id => get(id).pipe(catchError(() => EMPTY)))', items: [{ t: 20, v: 'u1' }, { t: 70, v: 'u3' }] }

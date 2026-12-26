@@ -85,7 +85,7 @@ export const appConfig: ApplicationConfig = {
     // Opt out, for the pre-v22 behaviour (ng update adds this to existing apps):
     // provideClientHydration(withNoIncrementalHydration())
 
-    // v20-v21 opt-in, deprecated since v22:
+    // opt-in before v22 (preview v19, stable v20), deprecated since v22:
     // provideClientHydration(withIncrementalHydration())
   ]
 };` },

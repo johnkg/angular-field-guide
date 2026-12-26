@@ -31,7 +31,15 @@
         <button type="button" data-level="i">Intermediate</button>
         <button type="button" data-level="a">Advanced</button>
       </div>
-      <nav id="nav"></nav>
+      <nav class="rail-links" aria-label="More">
+        <a href="#/errors">Error lookup</a>
+        <a href="#/bugs">Spot the bug</a>
+        <a href="#/practice">Interview practice</a>
+        <a href="#/review">Review <b id="due" class="due"></b><span id="due-sr" class="sr-only"></span></a>
+        <a href="#/backup">Backup</a>
+        <a href="#/new">What’s new</a>
+      </nav>
+      <nav id="nav" aria-label="Lessons by track"></nav>
     </aside>
     <main id="main" tabindex="-1"></main>
   </div>
@@ -41,6 +49,9 @@
   <script src="js/core.js"></script>
   <script src="js/player.js"></script>
   <script src="js/glossary.js"></script>
+  <script src="js/study.js"></script>
+  <script src="js/bugs.js"></script>
+  <script src="js/error-lookup.js"></script>
   <!-- visual primitives -->
   <script src="js/visuals/tree.js"></script>
   <script src="js/visuals/terminal.js"></script>
@@ -50,6 +61,9 @@
   <script src="js/lab.js"></script>
   <!-- curriculum + lessons (add one script tag per written lesson, under its track) -->
   <script src="lessons/manifest.js"></script>
+  <script src="lessons/changelog.js"></script>
+  <script src="lessons/errors.js"></script>
+  <script src="lessons/bugs.js"></script>
   <!-- lessons/ajs/*.js -->
   <script src="lessons/ajs/ajs-bootstrap.js"></script>
   <script src="lessons/ajs/ajs-scope.js"></script>
@@ -61,6 +75,7 @@
   <script src="lessons/ajs/ajs-apply.js"></script>
   <script src="lessons/ajs/ajs-bindings.js"></script>
   <script src="lessons/ajs/ajs-component.js"></script>
+  <script src="lessons/ajs/ajs-require.js"></script>
   <script src="lessons/ajs/ajs-di.js"></script>
   <script src="lessons/ajs/ajs-http.js"></script>
   <script src="lessons/ajs/ajs-one-time.js"></script>
@@ -82,11 +97,14 @@
   <script src="lessons/ng/ng-effect-linked.js"></script>
   <script src="lessons/ng/ng-resource.js"></script>
   <script src="lessons/ng/ng-defer.js"></script>
+  <script src="lessons/ng/ng-ngmodel.js"></script>
   <script src="lessons/ng/ng-forms.js"></script>
   <script src="lessons/ng/ng-guards.js"></script>
   <script src="lessons/ng/ng-projection.js"></script>
   <script src="lessons/ng/ng-ssr.js"></script>
   <script src="lessons/ng/ng-incremental-hydration.js"></script>
+  <script src="lessons/ng/ng-custom-control.js"></script>
+  <script src="lessons/ng/ng-safe-urls.js"></script>
   <script src="lessons/ng/ng-queries.js"></script>
   <script src="lessons/ng/ng-host-directives.js"></script>
   <script src="lessons/ng/ng-debounced.js"></script>

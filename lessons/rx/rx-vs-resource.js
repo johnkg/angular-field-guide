@@ -112,8 +112,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
 @Component({
   selector: 'app-user-card',
   template: \`
-    @if (user.isLoading()) { <p>Loading…</p> }
-    @if (user.error()) {
+    @if (user.isLoading()) {
+      <p>Loading…</p>
+    } @else if (user.error()) {   <!-- still set while reload() runs -->
       <p>Could not load. <button (click)="user.reload()">Retry</button></p>
     } @else if (user.hasValue()) {
       <h2>{{ user.value().name }}</h2>
@@ -161,7 +162,8 @@ export class Ticker {
   symbol = input.required<string>();
   query = signal('');
 
-  // a resource has no debounce: shape the signal with RxJS first
+  // httpResource has no debounce option: shape the signal first, with RxJS
+  // (stable) or debounced() from @angular/core (experimental in v22)
   private term = toSignal(toObservable(this.query).pipe(debounceTime(300)), { initialValue: '' });
   hits = httpResource<Hit[]>(() => this.term() ? \`/api/search?q=\${this.term()}\` : undefined);
 
@@ -175,7 +177,7 @@ export class Ticker {
 
     tips: [
       'Reach for <code>httpResource</code> first for a GET that depends on signals, <code>rxResource</code> when the data comes from an Observable API. <b>Why:</b> cancel on change, status, error and <code>reload()</code> come built in, and every hand-written bridge you skip is one less place for a misplaced <code>catchError</code>.',
-      'Keep RxJS for logic that is about <b>time</b>: debounce, throttle, polling, retry with backoff, merging sockets. <b>Why:</b> a resource only reacts to signal changes; it has no notion of "wait 300 ms" or "every 5 s", and faking that with effects is worse than an operator.',
+      'Keep RxJS for logic that is about <b>time</b>: throttle, polling, retry with backoff, merging sockets. (For a plain debounce, v22 has the experimental <code>debounced()</code>.) <b>Why:</b> a resource only reacts to signal changes; it has no notion of "every 5 s" or "wait longer each time", and faking that with effects is worse than an operator.',
       'An <code>rxResource</code> stream must emit a value or an error before it completes. <b>Why:</b> one that completes empty (say, <code>catchError(() =&gt; EMPTY)</code>) puts the resource in the <code>error</code> state with <code>NG0991</code> ("Resource completed before producing a value"); let the error through and read <code>error()</code> instead.',
       'In a resource template, test <code>hasValue()</code> before <code>value()</code>. <b>Why:</b> in the <code>error</code> state <code>value()</code> throws, and the throw takes the whole template down, not just one line.',
       'Use a resource for reads only. <b>Why:</b> it re-runs and cancels whenever its params change, which is exactly wrong for a POST that must happen once; send writes with <code>HttpClient</code> and call <code>reload()</code> afterwards.'
@@ -186,7 +188,7 @@ export class Ticker {
     quiz: [
       { q: 'In the RxJS version, why does <code>catchError</code> sit inside the <code>switchMap</code> projection?', options: ['It is faster there', 'toSignal requires it', 'So a failed request ends only that request, and later id changes still load', 'So the error is retried'], answer: 2, why: 'An error in the inner request travels to the outer stream and ends it, unless caught on the inner one. Then the next id change would do nothing.' },
       { q: 'An <code>rxResource</code> is in the <code>error</code> state. What does reading <code>value()</code> do?', options: ['It throws', 'It returns undefined', 'It returns the last good value', 'It returns the error'], answer: 0, why: 'The v22 typings say value() throws when the resource is in the error state. Guard with hasValue() or check error() first.' },
-      { q: 'Which part of a search box is still better done with RxJS than with a resource?', options: ['Cancelling the stale request', 'Waiting 300 ms after the last keystroke before searching', 'Exposing a loading flag', 'Retrying on a button click'], answer: 1, why: 'Resources already cancel, expose status and reload. They react to every signal change, though, so debouncing has to happen upstream, for example with toObservable, debounceTime and toSignal.' }
+      { q: 'Which part of loading data is still better done with RxJS than with a resource?', options: ['Cancelling the stale request', 'Retrying three times, waiting longer each time', 'Exposing a loading flag', 'Loading again on a button click'], answer: 1, why: 'Resources already cancel, expose status and reload. They have no automatic retry, though, so waiting and trying again belongs in the stream, with the retry operator and a delay.' }
     ]
   });
 })();

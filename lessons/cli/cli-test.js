@@ -99,10 +99,10 @@ vi.spyOn(api, 'load').mockReturnValue(of(users));` }
   commands: [
     { cmd: 'ng test', why: 'Runs every spec and keeps watching in a terminal, so tests re-run when you save.' },
     { cmd: 'ng test --no-watch', why: 'Run once and exit with a pass or fail code. Watch mode is already off when there is no terminal (as in CI).' },
-    { cmd: 'ng test --coverage', why: 'Writes a coverage report to <code>coverage/</code>, so you can see which lines no test touches. Karma projects use <code>--code-coverage</code>.' },
+    { cmd: 'ng test --coverage', why: 'Writes a report to <code>coverage/&lt;project&gt;/</code>, so you can see which lines no test touches. Run <code>npm i -D @vitest/coverage-v8</code> first; a new app does not include it. Only the older <code>karma</code> builder calls it <code>--code-coverage</code>.' },
     { cmd: 'ng test --filter "should render"', why: 'Runs only tests whose suite or test name matches. Fast feedback while you fix one test.' },
     { cmd: 'ng test --include src/app/cart', why: 'Limits the run to one folder or file.' },
-    { cmd: 'ng test --ui', why: 'Opens the Vitest UI in the browser: a clickable tree of tests and their results.' },
+    { cmd: 'ng test --ui', why: 'Opens the Vitest UI in the browser: a clickable tree of tests and their results. Needs <code>npm i -D @vitest/ui</code>.' },
     { cmd: 'ng test --browsers=ChromiumHeadless', why: 'Runs Vitest in a real browser (needs a provider such as Playwright installed) when a test depends on real browser layout or APIs.' }
   ],
 

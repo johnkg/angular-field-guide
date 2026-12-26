@@ -95,7 +95,7 @@ describe('heroList controller', () => {
   tips: [
     'Keep the hybrid suite on Karma + Jasmine until AngularJS is gone, then move to Vitest. <b>Why:</b> <code>angular-mocks</code> 1.8.3 only sets up <code>module</code>/<code>inject</code> when it finds a <code>jasmine</code> or <code>mocha</code> global at load time, and hooks the global <code>beforeEach</code>/<code>afterEach</code>; under another runner <code>angular.mock.module</code> is simply undefined.',
     'Use <code>angular.mock.module</code> and <code>angular.mock.inject</code> instead of the bare globals in TypeScript specs. <b>Why:</b> <code>angular-mocks</code> assigns the same function to both, and the namespaced form does not depend on a global named <code>module</code>, a name Node and CommonJS code also use.',
-    'Use the bridge helpers once per spec file and never both in one file. <b>Why:</b> they store the shared injectors in module-level variables, so a second call in the same spec replaces the first.',
+    'Call only one of the bridge helpers, and only once, in each spec. <b>Why:</b> they store the shared injectors in module-level variables, so a second call in the same spec replaces the first.',
     'Call <code>$rootScope.$apply()</code> yourself in bridge specs. <b>Why:</b> the helpers wire the two injectors but not digests to zone hooks, so AngularJS handlers of Angular async work do not run until you digest.',
     'Unit-test a component that is about to be downgraded with <code>TestBed</code> alone, and its AngularJS host with <code>$componentController</code> alone. <b>Why:</b> the helpers do not cover components; testing each side in isolation keeps the slow end-to-end tests for the wiring only.'
   ],

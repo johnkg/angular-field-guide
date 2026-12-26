@@ -102,7 +102,7 @@ export class ProductPage {
       'Check a defer with <code>ng serve --no-hmr</code>. <b>Why:</b> with hot module replacement on, the dev server loads every deferred chunk eagerly, so triggers look like they do nothing.'
     ],
 
-    gotcha: 'The <code>@defer</code> block works, but the bundle did not get smaller. The deferred component is also used somewhere else in the same file: a <code>viewChild(PriceChart)</code>, a second template use, or a barrel-file import. <b>Why:</b> any reference outside <code>@defer</code> makes Angular load the dependency eagerly, without an error. Import it directly from its own file and only use it inside the block.',
+    gotcha: 'The <code>@defer</code> block works, but the bundle did not get smaller. Two usual causes: the component is also used outside <code>@defer</code> in the same file (a <code>viewChild(PriceChart)</code>, a second template use), or it is imported through a barrel file (<code>index.ts</code>). <b>Why:</b> any reference outside the block makes Angular load it eagerly, without an error, and a bundler keeps everything a barrel exports together. Import it directly from its own file and only use it inside the block.',
 
     quiz: [
       { q: 'A <code>@defer</code> block has no trigger written. When does it load?', options: ['Immediately', 'When the browser is idle', 'When it scrolls into view', 'Never, a trigger is required'], answer: 1, why: 'on idle is the default trigger. It loads once the browser has finished its urgent work.' },

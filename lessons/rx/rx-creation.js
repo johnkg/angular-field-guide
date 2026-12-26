@@ -1,7 +1,7 @@
 /* Timing model: everything is subscribed at t 0, and 1 tick = 10 ms (the axis is 1 second).
-   of() emits synchronously at subscribe time; its marbles are drawn at 2, 7, 12 only so they stay readable.
+   of() emits synchronously at subscribe time; its marbles are stacked at one tick.
    The fetch promise resolves at 45. interval(250) emits at 25, 50, 75, 100. timer(300) emits 0 at 30, then completes.
-   from() and timer() complete at the same moment as their value; the bars are drawn 3 ticks later to stay readable.
+   from() and timer() complete at the same moment as their value; the bars are drawn a few ticks later to stay readable.
    The user clicks at 20, 45 and 80. */
 (function () {
   const live = (n, tone) => [{ label: 'still running', value: n, tone }];
@@ -17,14 +17,14 @@
         { t: 0, meters: live(5),
           caption: 'All five are subscribed at 0. The axis is one second. The meter counts subscriptions that have not finished yet.',
           streams: [
-            { label: 'of', op: 'of(1, 2, 3)', items: [{ t: 2, v: 1 }, { t: 7, v: 2 }, { t: 12, v: 3 }, { t: 15, k: 'c' }] },
+            { label: 'of', op: 'of(1, 2, 3)', items: [{ t: 4, v: 1 }, { t: 4, v: 2 }, { t: 4, v: 3 }, { t: 9, k: 'c' }] },
             { label: 'from', op: 'from(fetch(url))', items: [{ t: 45, v: 'res' }, { t: 48, k: 'c' }] },
             { label: 'interval', op: 'interval(250)', items: [{ t: 25, v: 0 }, { t: 50, v: 1 }, { t: 75, v: 2 }, { t: 100, v: 3 }] },
             { label: 'timer', op: 'timer(300)', items: [{ t: 30, v: 0 }, { t: 33, k: 'c' }] },
             { label: 'fromEvent', op: "fromEvent(button, 'click')", items: [{ t: 20, v: 'ev' }, { t: 45, v: 'ev' }, { t: 80, v: 'ev' }] }
           ] },
         { t: 16, meters: live(4),
-          caption: '<code>of(1, 2, 3)</code> emitted all three and completed <b>synchronously</b>, during the subscribe call itself (spread out here only so you can read them).' },
+          caption: '<code>of(1, 2, 3)</code> emitted all three and completed <b>synchronously</b>, during the subscribe call itself (a stack means the same instant).' },
         { t: 35, meters: live(3),
           caption: 'A click at 20. <code>interval</code> waits one full period before its first value (0 at 250 ms). <code>timer(300)</code> emits 0 once at 300 ms and completes.' },
         { t: 55, meters: live(2),

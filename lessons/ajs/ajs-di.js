@@ -33,7 +33,7 @@
 
   AFG.lesson({
     id: 'ajs-di',
-    lead: 'AngularJS has three recipes for a shared object: <code>factory</code> (you return it), <code>service</code> (AngularJS calls your function with <code>new</code>) and <code>provider</code> (configurable before the app runs). All three are found by <b>name</b>, and if the injector reads those names from your parameter list, a minifier quietly breaks it.',
+    lead: 'AngularJS has three main ways to register a shared object: <code>factory</code> (you return it), <code>service</code> (AngularJS calls your function with <code>new</code>) and <code>provider</code> (configurable before the app runs). All three are found by <b>name</b>, and if the injector reads those names from your parameter list, a minifier quietly breaks it.',
     why: 'Minifiers rename <code>function ($http, Users)</code> to <code>function (a, b)</code>. An app that relies on parameter names works in development and then fails in production with <code>Unknown provider: aProvider &lt;- a</code>, often on a screen nobody tested in the minified build. Writing the names as strings survives minification, and <code>ng-strict-di</code> finds the gaps before you ship.',
 
     visual: {

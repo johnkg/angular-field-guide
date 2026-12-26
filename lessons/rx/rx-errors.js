@@ -5,13 +5,13 @@
 (function () {
   const ok = [
     { label: 'try 1', op: 'http.get(\'/api/rates\')', items: [{ t: 15, k: 'e' }] },
-    { label: 'try 2', op: 'retry: wait 1 s, resubscribe', items: [{ t: 30, k: 'e' }] },
-    { label: 'try 3', op: 'retry: wait 2 s, resubscribe', items: [{ t: 55, v: 'ok' }, { t: 58, k: 'c' }] },
+    { label: 'try 2', op: 'retry: wait 1 s, resubscribe', spans: [{ from: 15, to: 25, label: 'wait 1 s' }], items: [{ t: 30, k: 'e' }] },
+    { label: 'try 3', op: 'retry: wait 2 s, resubscribe', spans: [{ from: 30, to: 50, label: 'wait 2 s' }], items: [{ t: 55, v: 'ok' }, { t: 58, k: 'c' }] },
     { label: 'view', op: 'catchError(() => of(cached))', items: [{ t: 55, v: 'ok' }, { t: 58, k: 'c' }] }
   ];
   const down = [
     ok[0], ok[1],
-    { label: 'try 3', op: 'retry: wait 2 s, resubscribe', items: [{ t: 55, k: 'e' }] },
+    { label: 'try 3', op: 'retry: wait 2 s, resubscribe', spans: [{ from: 30, to: 50, label: 'wait 2 s' }], items: [{ t: 55, k: 'e' }] },
     { label: 'view', op: 'catchError(() => of(cached))', items: [{ t: 55, v: 'old' }, { t: 58, k: 'c' }] }
   ];
   const M = (req, screen, tone) => [{ label: 'requests', value: req }, { label: 'screen', value: screen, tone }];
@@ -85,7 +85,8 @@ export class Rates {
       map(rates => ({ rates, stale: false })),
       retry({
         count: 2,
-        // n is 1 on the first retry: wait 1 s, then 2 s. 4xx will not fix itself: give up now
+        // n is 1 on the first retry: wait 1 s, then 2 s. Most 4xx will not
+        // fix themselves (408 and 429 are exceptions): give up now
         delay: (err: HttpErrorResponse, n) =>
           err.status >= 400 && err.status < 500 ? throwError(() => err) : timer(1000 * 2 ** (n - 1))
       }),

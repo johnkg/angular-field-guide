@@ -18,15 +18,15 @@
         'A subscribes, <code>share</code> connects once and the timer starts: 0 at 15, 1 at 30. One subscriber, one run.',
         'B joins at 35. Left: the connector is a plain <code>Subject</code>, so B has missed 0 and 1 and waits for 2. Right: the <code>ReplaySubject(1)</code> hands B the last value, 1, at once. Still one run each.',
         'The source completes at 60 and every subscriber completes with it. Left resets (<code>resetOnComplete</code> defaults to <code>true</code>). Right keeps its <code>ReplaySubject</code>, because we set <code>resetOnComplete: false</code>.',
-        'C subscribes at 75. Left: the reset made it cold again, so C <b>starts a second run</b> and gets 0 at 90. Right: C gets the replayed 3 and the complete instantly, and the source never runs again. That right-hand setup is exactly what <code>shareReplay(1)</code> is.'
+        'C subscribes at 75. Left: the reset made it cold again, so C <b>starts a second run</b> and gets 0 at 90. Right: C gets the replayed 3 and the complete instantly, and the source never runs again. That right-hand setup is what <code>shareReplay({ bufferSize: 1, refCount: true })</code> is; <code>shareReplay(1)</code> also sets <code>resetOnRefCountZero: false</code>.'
       ],
       lanes: [
         { label: 'share()', type: 'marbles', steps: [
           { t: 0, meters: M(0, 0), streams: [
             { label: 'source', op: 'interval(15).pipe(take(4), share())', items: run1.concat([{ t: 90, v: 0 }]) },
-            { label: 'A @0', items: run1 },
-            { label: 'B @35', items: [{ t: 45, v: 2 }, { t: 60, v: 3 }, { t: 63, k: 'c' }] },
-            { label: 'C @75', items: [{ t: 90, v: 0 }] }
+            { label: 'A @0', items: [{ t: 0, k: 's' }].concat(run1) },
+            { label: 'B @35', items: [{ t: 35, k: 's' }, { t: 45, v: 2 }, { t: 60, v: 3 }, { t: 63, k: 'c' }] },
+            { label: 'C @75', items: [{ t: 75, k: 's' }, { t: 90, v: 0 }] }
           ] },
           { t: 32, meters: M(1, 1) },
           { t: 50, meters: M(2, 1, 'good') },
@@ -36,9 +36,9 @@
         { label: 'share({ connector: ReplaySubject(1), resetOnComplete: false })', type: 'marbles', steps: [
           { t: 0, meters: M(0, 0), streams: [
             { label: 'source', op: 'share({ connector: () => new ReplaySubject(1), resetOnComplete: false })', items: run1 },
-            { label: 'A @0', items: run1 },
-            { label: 'B @35', items: [{ t: 35, v: 1 }, { t: 45, v: 2 }, { t: 60, v: 3 }, { t: 63, k: 'c' }] },
-            { label: 'C @75', items: [{ t: 75, v: 3 }, { t: 79, k: 'c' }] }
+            { label: 'A @0', items: [{ t: 0, k: 's' }].concat(run1) },
+            { label: 'B @35', items: [{ t: 35, k: 's' }, { t: 35, v: 1 }, { t: 45, v: 2 }, { t: 60, v: 3 }, { t: 63, k: 'c' }] },
+            { label: 'C @75', items: [{ t: 75, k: 's' }, { t: 75, v: 3 }, { t: 79, k: 'c' }] }
           ] },
           { t: 32, meters: M(1, 1) },
           { t: 50, meters: M(2, 1, 'good') },

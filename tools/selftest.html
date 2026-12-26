@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engine self-test · Angular Field Guide</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <style>
+    body{padding:24px;max-width:960px;margin:0 auto}
+    #stage{position:absolute;left:-9999px;width:900px}
+    .ok{color:var(--good)} .bad{color:var(--bad)}
+    li{margin:4px 0}
+  </style>
+</head>
+<body>
+  <h1>Engine self-test</h1>
+  <p class="muted">Plays every lesson animation step by step, then jumps to each step from the last one and steps back to it. Each step must render the same DOM every way, because the player promises that rendering is idempotent. Serve the project folder and open <code>tools/selftest.html</code>; it is not deployed.</p>
+  <p id="sum" role="status">Running…</p>
+  <ul id="out"></ul>
+  <div id="stage" aria-hidden="true"></div>
+  <script src="selftest.js"></script>
+</body>
+</html>

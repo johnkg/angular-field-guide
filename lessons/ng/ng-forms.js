@@ -21,7 +21,7 @@
           nodes: [model("{ email: 'ana@', password: '' }"), form('', 'invalid'), em('focus', 'dirty · untouched · invalid'), pw('', 'pristine · untouched · invalid')] },
         { caption: 'The user tabs away. Email becomes <code>touched</code>, so <code>touched() &amp;&amp; invalid()</code> is true and the error message appears, on that field only.', meters: M('false', 0, 'bad'),
           nodes: [model("{ email: 'ana@', password: '' }"), form('', 'invalid'), em('dirty', 'dirty · touched · invalid', 'Enter a valid email address'), pw('focus', 'pristine · untouched · invalid')] },
-        { caption: 'They click Log in with no password. <code>submit()</code> marks every field touched, finds a failed rule and does not run the action. The password error appears.', meters: M('false', 0, 'bad'),
+        { caption: 'They fix the email and click Log in with no password. <code>submit()</code> marks every field touched, finds a failed rule and does not run the action. The password error appears.', meters: M('false', 0, 'bad'),
           nodes: [model("{ email: 'ana@x.io', password: '' }"), form('dirty', 'invalid · submit blocked'), em('new', 'dirty · touched · valid'), pw('dirty', 'pristine · touched · invalid', 'Password is required')] },
         { caption: 'A valid password makes the whole tree valid. Submit runs the action once with <code>loginModel()</code>, and <code>submitting()</code> is true while it runs.', meters: M('true', 1, 'good'),
           nodes: [model("{ email: 'ana@x.io', password: '••••••••' }"), form('new', 'valid · submitting'), em('new', 'dirty · touched · valid'), pw('new', 'dirty · touched · valid')] }
@@ -72,7 +72,8 @@ import { email, form, FormField, minLength, required, submit } from '@angular/fo
   selector: 'app-login',
   imports: [FormField],
   template: \`
-    <form (submit)="onSubmit($event)">
+    <!-- novalidate: let Angular show the errors, not the browser -->
+    <form novalidate (submit)="onSubmit($event)">
       <input type="email" [formField]="loginForm.email" />
       @if (loginForm.email().touched() && loginForm.email().invalid()) {
         @for (e of loginForm.email().errors(); track e) { <p>{{ e.message }}</p> }
@@ -112,11 +113,12 @@ export class Login {
       'Show errors on <code>touched() &amp;&amp; invalid()</code>, not on <code>invalid()</code> alone. <b>Why:</b> every required field is invalid the moment the form opens, so the user would see a wall of red before typing anything.',
       'Keep one model signal and read it on submit. <b>Why:</b> the form writes straight into it, so there is no separate "form value" to keep in sync with your data.',
       'Use <code>submit()</code> instead of hand-rolling "mark all touched, then check valid". <b>Why:</b> it marks fields touched so the errors appear, skips the action when a rule fails, and blocks a double submit while one is running.',
+      'Put <code>novalidate</code> on the <code>&lt;form&gt;</code> (<code>[formRoot]</code> adds it for you). <b>Why:</b> Signal Forms also sets the HTML <code>required</code> attribute, so without it the browser blocks the submit first, and neither your handler nor your messages run.',
       'Use the <code>when</code> option for conditional rules: <code>required(p.promo, { when: ({ valueOf }) => valueOf(p.hasPromo) })</code>. <b>Why:</b> the rule switches on and off by itself as the other field changes, with no subscription to clean up.',
       'Still on reactive forms? Use <code>NonNullableFormBuilder</code>. <b>Why:</b> without it, <code>reset()</code> sets controls to <code>null</code>, so every value is typed <code>string | null</code> and you write null checks everywhere.'
     ],
 
-    gotcha: 'A reactive form loads saved data with <code>this.form.patchValue(data)</code> inside a <code>subscribe()</code>, and the inputs fill in, but a <code>[disabled]="form.invalid"</code> button or a <code>{{ form.value.email }}</code> preview stays stale. <b>Why:</b> <code>form.invalid</code> and <code>form.value</code> are plain properties, so in a zoneless, OnPush app nothing tells Angular to re-read them. Feed the data through a signal (or <code>toSignal(form.valueChanges)</code>), or move the form to Signal Forms, where that state is already signals.',
+    gotcha: 'A reactive form loads saved data with <code>this.form.patchValue(data)</code> inside a <code>subscribe()</code>. The inputs change, but a <code>{{ form.value.email }}</code> preview can keep the old text. <b>Why:</b> <code>form.value</code> is a plain property. Angular only redraws when something it tracks changes too, such as the form going from invalid to valid, so the bug comes and goes. Read it through <code>toSignal(form.valueChanges)</code>, or move the form to Signal Forms, where that state is already signals.',
 
     quiz: [
       { q: 'A Signal Forms field is invalid but no error shows until the user leaves it. What is the template checking?', options: ['invalid() only', 'touched() &amp;&amp; invalid()', 'dirty() only', 'pending()'], answer: 1, why: 'touched becomes true on blur. Checking it together with invalid() hides errors until the user has had a chance to fill the field.' },

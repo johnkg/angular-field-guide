@@ -1,5 +1,5 @@
 (function () {
-  /* Two lanes step together: initial JS (kB gzip, bars end to end) and startup (ms).
+  /* Two lanes step together: initial JS (kB gzip: a stacked total, then its parts end to end) and startup (ms).
      angular.js (62 kB) and zone.js (13 kB) are their min files gzipped; every other number is illustrative. */
   const lay = (items) => {
     let at = 0;
@@ -13,7 +13,7 @@
   const bundle = (items, frameworks, tone) => ({
     cursor: sum(items),
     meters: [{ label: 'initial JS (gzip)', value: sum(items) + ' kB', tone }, { label: 'frameworks', value: frameworks }],
-    bars: lay(items)
+    bars: [{ k: 'all', label: 'total', start: 0, note: sum(items) + ' kB', segs: items.map(([k, , v, kind]) => ({ k, v, kind })) }].concat(lay(items))
   });
 
   const NGJS = ['ajs', 'angular.js 1.8.3', 62, 'bad'];
@@ -53,7 +53,7 @@
       captions: [
         'The hybrid today, illustrative numbers (angular.js and zone.js are their measured min + gzip sizes). Every user downloads AngularJS, its plugins, the old app code, the bridge and zone.js, and boots both frameworks before the first render.',
         'The last screen is ported and the last <code>downgradeComponent</code> deleted. The Angular code grows, but AngularJS itself and the bridge still ship.',
-        'Remove <code>UpgradeModule</code>, <code>angular</code>, the plugins and <code>@angular/upgrade</code>. The download shrinks by a third and AngularJS no longer boots, but the app is now zoneless by accident: <code>UpgradeModule</code> was what installed zone change detection.',
+        'Remove <code>UpgradeModule</code>, <code>angular</code>, the plugins and <code>@angular/upgrade</code>. The download shrinks by almost a third and AngularJS no longer boots, but the app is now zoneless by accident: <code>UpgradeModule</code> was what installed zone change detection.',
         'Switch to <code>bootstrapApplication()</code> with <code>provideZoneChangeDetection()</code> on purpose, so behaviour matches the hybrid while you fix the code that needs zone.js.',
         'Once views update through signals, inputs and events only, use zoneless and uninstall zone.js. The last 13 kB go, and Angular checks only the views marked dirty.'
       ],
@@ -116,7 +116,7 @@ bootstrapApplication(App, {
     ],
 
     tips: [
-      'Delete in this order: last <code>downgradeComponent</code>/<code>downgradeInjectable</code> and <code>UpgradeComponent</code> wrappers, then <code>UpgradeModule</code> and <code>ngDoBootstrap()</code>, then the packages, then <code>bootstrapApplication()</code>, then zone.js. <b>Why:</b> each step builds and runs on its own, so a regression points at one change instead of five.',
+      'Delete in this order: last <code>downgradeComponent</code>/<code>downgradeInjectable</code> and <code>UpgradeComponent</code> wrappers, then <code>UpgradeModule</code> (let <code>ngDoBootstrap(appRef)</code> call <code>appRef.bootstrap(App)</code> instead), then the packages, then <code>bootstrapApplication()</code>, then zone.js. <b>Why:</b> each step builds and runs on its own, so a regression points at one change instead of five.',
       'When you remove <code>UpgradeModule</code>, add <code>provideZoneChangeDetection()</code> in the same change. <b>Why:</b> in v21+ both <code>bootstrapModule()</code> and <code>bootstrapApplication()</code> default to zoneless, and the zone providers came from <code>UpgradeModule</code>; without them, views fed by plain callbacks stop updating with no error.',
       'Remove <code>LocationUpgradeModule</code> and <code>setUpLocationSync()</code> from the router setup too. <b>Why:</b> with no AngularJS router left they only add listeners, and <code>LocationUpgradeModule</code> (from <code>@angular/common/upgrade</code>) imports <code>@angular/upgrade/static</code> and injects <code>UpgradeModule</code>, so it breaks once that package is gone.',
       'Grep for <code>$rootScope</code>, <code>$injector</code> and <code>\'angular\'</code> before uninstalling. <b>Why:</b> upgraded-provider factories (<code>deps: [\'$injector\']</code>) compile fine and only fail at runtime when a service is first injected.'
@@ -125,7 +125,7 @@ bootstrapApplication(App, {
     gotcha: 'Removing <code>UpgradeModule</code> but keeping <code>platformBrowser().bootstrapModule(AppModule)</code> looks like a no-op refactor. It is not: in v22 <code>bootstrapModule()</code> adds zoneless change detection first, and only <code>UpgradeModule</code>\'s own providers replaced it with NgZone. zone.js is still loaded, nothing throws, and Angular simply stops ticking after async callbacks. Make the change-detection choice explicit in the same commit.',
 
     quiz: [
-      { q: 'An app deletes <code>UpgradeModule</code> from <code>AppModule</code> and changes nothing else. zone.js is still in <code>polyfills</code>. What happens in v22?', options: ['It keeps running on NgZone as before', 'The app runs zoneless, so views that relied on zone.js stop updating, with no error', 'Bootstrap throws NG0908', 'AngularJS keeps running'], answer: 1, why: 'The zone change detection providers came from <code>UpgradeModule</code>. Without them the v21+ zoneless default applies, even though zone.js is still loaded.' },
+      { q: 'An app deletes <code>UpgradeModule</code> and starts its root component with <code>appRef.bootstrap(App)</code> in <code>ngDoBootstrap()</code>. Nobody touches change detection, and zone.js is still in <code>polyfills</code>. What happens in v22?', options: ['It keeps running on NgZone as before', 'The app runs zoneless, so views that relied on zone.js stop updating, with no error', 'Bootstrap throws NG0908', 'AngularJS keeps running'], answer: 1, why: 'The zone change detection providers came from <code>UpgradeModule</code>. Without them the v21+ zoneless default applies, even though zone.js is still loaded.' },
       { q: 'Which order is safest for the final steps?', options: ['Uninstall zone.js, then remove <code>UpgradeModule</code>', 'Switch to <code>bootstrapApplication()</code> while <code>UpgradeModule</code> is still imported', 'Remove all of it in one commit', 'Last downgrades, <code>UpgradeModule</code>, packages, <code>bootstrapApplication()</code> with explicit zone, then zoneless'], answer: 3, why: 'Each step builds and runs on its own, and zone.js stays until nothing needs it.' },
       { q: 'Why run <code>npm uninstall angular @angular/upgrade</code> rather than only deleting imports?', options: ['A forgotten import then fails the build instead of silently shipping the framework', 'npm requires it', 'It makes the build faster', 'Angular refuses to build with AngularJS installed'], answer: 0, why: 'An installed package resolves, so a stray import keeps AngularJS in the bundle. An uninstalled one is a build error you can find and fix.' }
     ]

@@ -1,9 +1,10 @@
 (function () {
-  /* Size bars on a kB axis. The two budget rows are fixed limits; the cursor marks the current initial total. */
-  const WARN = { k: 'bw', label: 'warn budget', start: 0, end: 500, kind: 'idle', note: '500 kB' };
-  const ERR = { k: 'be', label: 'error budget', start: 0, end: 1000, kind: 'idle', note: '1 MB' };
+  /* Size bars on a kB axis. The dashed lines are the two budgets; the stacked top bar is the initial total, split by part. */
+  const LIMITS = [{ at: 500, label: 'warn 500 kB', tone: 'warn' }, { at: 1000, label: 'error 1 MB', tone: 'bad' }];
   const MAIN = { k: 'm', label: 'main.js', start: 0, end: 240, kind: 'js' };
   const CSS = { k: 'c', label: 'styles.css', start: 240, end: 270, kind: 'css' };
+  const bars = (parts, lazy) => [{ k: 'all', label: 'initial total', start: 0, note: parts[parts.length - 1].end + ' kB',
+    segs: parts.map((p) => ({ k: p.k, v: p.end - p.start, kind: p.kind })) }].concat(parts, lazy || []);
   const INIT = (v, tone) => ({ label: 'initial kB (sample)', value: v, tone });
 
   AFG.lesson({
@@ -13,23 +14,23 @@
 
     visual: {
       captions: [
-        'Healthy start: the initial bundle (the code every visitor downloads first) is well under both default budgets, and the cursor marks the current total (all sizes are samples).',
+        'Healthy start: the initial bundle (the code every visitor downloads first) is well under both default budgets, shown as the two dashed lines; the top bar adds up the parts below it (all sizes are samples).',
         'A dashboard imports a chart library eagerly, so initial crosses 500 kB: the build still succeeds but prints a warning.',
         'Someone adds a whole date library with every locale, initial passes 1 MB and the build fails, so this change cannot ship.',
         '<code>ng build --stats-json</code> plus the esbuild analyzer shows the culprits; swapping the date library for <code>Intl</code> brings the total down.',
         'Lazy-load the dashboard route and the chart moves to its own chunk, which no longer counts toward <code>initial</code>; it gets its own per-file budget instead.'
       ],
       steps: [
-        { total: 1400, unit: 'kB', cursor: 270, meters: [INIT(270, 'good'), { label: 'build', value: 'ok', tone: 'good' }],
-          bars: [WARN, ERR, MAIN, CSS] },
-        { cursor: 560, meters: [INIT(560, 'warn'), { label: 'build', value: 'warning', tone: 'warn' }],
-          bars: [WARN, ERR, MAIN, CSS, { k: 'ch', label: 'chart lib', start: 270, end: 560, kind: 'defer', note: 'eager' }] },
-        { cursor: 1080, meters: [INIT(1080, 'bad'), { label: 'build', value: 'failed', tone: 'bad' }],
-          bars: [WARN, ERR, MAIN, CSS, { k: 'ch', label: 'chart lib', start: 270, end: 560, kind: 'defer', note: 'eager' }, { k: 'dt', label: 'date lib', start: 560, end: 1080, kind: 'bad', note: 'all locales' }] },
-        { cursor: 600, meters: [INIT(600, 'warn'), { label: 'build', value: 'warning', tone: 'warn' }],
-          bars: [WARN, ERR, MAIN, CSS, { k: 'ch', label: 'chart lib', start: 270, end: 560, kind: 'defer', note: 'eager' }, { k: 'dt', label: 'date lib', start: 560, end: 600, kind: 'render', note: 'Intl' }] },
-        { cursor: 310, meters: [INIT(310, 'good'), { label: 'build', value: 'ok', tone: 'good' }],
-          bars: [WARN, ERR, MAIN, CSS, { k: 'dt', label: 'date lib', start: 270, end: 310, kind: 'render', note: 'Intl' }, { k: 'ch', label: 'chart (lazy)', start: 0, end: 290, kind: 'net', note: 'own chunk' }] }
+        { total: 1400, unit: 'kB', axis: 'size of the initial download', limits: LIMITS, meters: [INIT(270, 'good'), { label: 'build', value: 'ok', tone: 'good' }],
+          bars: bars([MAIN, CSS]) },
+        { meters: [INIT(560, 'warn'), { label: 'build', value: 'warning', tone: 'warn' }],
+          bars: bars([MAIN, CSS, { k: 'ch', label: 'chart lib', start: 270, end: 560, kind: 'defer', note: 'eager' }]) },
+        { meters: [INIT(1080, 'bad'), { label: 'build', value: 'failed', tone: 'bad' }],
+          bars: bars([MAIN, CSS, { k: 'ch', label: 'chart lib', start: 270, end: 560, kind: 'defer', note: 'eager' }, { k: 'dt', label: 'date lib', start: 560, end: 1080, kind: 'bad', note: 'all locales' }]) },
+        { meters: [INIT(600, 'warn'), { label: 'build', value: 'warning', tone: 'warn' }],
+          bars: bars([MAIN, CSS, { k: 'ch', label: 'chart lib', start: 270, end: 560, kind: 'defer', note: 'eager' }, { k: 'dt', label: 'date lib', start: 560, end: 600, kind: 'render', note: 'Intl' }]) },
+        { meters: [INIT(310, 'good'), { label: 'build', value: 'ok', tone: 'good' }],
+          bars: bars([MAIN, CSS, { k: 'dt', label: 'date lib', start: 270, end: 310, kind: 'render', note: 'Intl' }], [{ k: 'ch', label: 'chart (lazy)', start: 0, end: 290, kind: 'net', note: 'own chunk' }]) }
       ]
     },
 

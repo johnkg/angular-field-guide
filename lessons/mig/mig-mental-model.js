@@ -8,7 +8,8 @@
     ['r2', 2, '<user-row> #2'],
     ['ftr', 1, '<app-footer>']
   ];
-  // watcher counts per scope are illustrative: 16 in total, so a two-pass digest runs 32
+  // watcher counts per scope are illustrative: 16 in total. Pass 2 stops at the last watcher that was dirty,
+  // so a digest runs 16 plus the watchers up to that one: header 5, row #2 15, footer 16
 
   /* s: { key: state }, default for unlisted rows; badges: { key: text } */
   const nodes = (s, def, badges) => TREE.map(([k, d, label]) => ({ k, d, label, s: s[k] !== undefined ? s[k] : def, badge: (badges || {})[k] || '' }));
@@ -16,8 +17,8 @@
 
   const ajs = [
     { meters: [{ label: 'watcher runs', value: 0 }], nodes: nodes(ALL, '', { app: '3 watchers', hdr: '2 watchers', list: '2 watchers', r1: '4 watchers', r2: '4 watchers', ftr: '1 watcher' }) },
-    { meters: [{ label: 'watcher runs', value: 32 }], nodes: nodes({ r2: 'focus' }, 'check', { r2: 'click', app: '$digest ×2' }) },
-    { meters: [{ label: 'watcher runs', value: 32 }], nodes: nodes({ hdr: 'focus' }, 'check', { hdr: '$http done', app: '$digest ×2' }) },
+    { meters: [{ label: 'watcher runs', value: 31 }], nodes: nodes({ r2: 'focus' }, 'check', { r2: 'click', app: '$digest ×2' }) },
+    { meters: [{ label: 'watcher runs', value: 21 }], nodes: nodes({ hdr: 'focus' }, 'check', { hdr: '$http done', app: '$digest ×2' }) },
     { meters: [{ label: 'watcher runs', value: 0, tone: 'bad' }], nodes: nodes({ ftr: 'dirty' }, '', { ftr: 'stale' }) },
     { meters: [{ label: 'watcher runs', value: 32 }], nodes: nodes({ ftr: 'focus' }, 'check', { ftr: '$timeout', app: '$digest ×2' }) }
   ];
@@ -44,8 +45,8 @@
     visual: {
       captions: [
         'The same six-component screen in three eras. In v22, new components are OnPush by default.',
-        'A click in row #2. AngularJS checks every watcher, then starts a second pass because something changed. zone.js checks all six components. Zoneless + OnPush checks the row and its ancestors only.',
-        'An HTTP response updates the unread count in the header. AngularJS and zone.js check everything again. With signals, only the component that reads the changed signal refreshes.',
+        'A click in row #2. AngularJS checks every watcher, then runs a second pass, up to the last one that had changed. zone.js checks all six components. Zoneless + OnPush checks the row and its ancestors only.',
+        'An HTTP response updates the unread count in the header. AngularJS checks every watcher again, and zone.js every component. With signals, only the component that reads the changed signal refreshes.',
         'A plain <code>setTimeout</code> changes a plain field in the footer. zone.js patched the timer, so it works. AngularJS never starts a digest and zoneless Angular never hears about it: both screens go stale.',
         'The fixes: <code>$timeout</code> runs a digest in AngularJS, and a signal (<code>count.update(…)</code>) tells zoneless Angular exactly which component to refresh.'
       ],
@@ -107,7 +108,7 @@ export const appConfig: ApplicationConfig = {
       'With OnPush, a template event marks the component <i>and its ancestors</i> for checking, while siblings are skipped. <b>Why:</b> a click in one row should not re-check the header and footer, which is where the speed comes from.'
     ],
 
-    gotcha: 'Porting <code>$timeout</code> to a plain <code>setTimeout</code> that assigns a field works in a zone.js app and then silently breaks when the app goes zoneless. Update a signal instead, and the code works in both.',
+    gotcha: 'Porting <code>$timeout</code> to a plain <code>setTimeout</code> that assigns a field works only while the app has zone.js <b>and</b> the component is <code>Eager</code>. With OnPush (the v22 default) or without zone.js, the screen silently stays old. Update a signal instead, and the code works everywhere.',
 
     quiz: [
       { q: 'A third-party callback sets $scope.count in AngularJS and nothing updates. Why?', options: ['count needs a dot', 'Watchers were destroyed', 'No digest ran, because AngularJS did not know the callback happened', 'AngularJS only supports $http callbacks'], answer: 2, why: 'Only code inside $apply (ng-click, $http, $timeout…) triggers a digest. Wrap the callback in $scope.$apply() or use the AngularJS wrapper service.' },

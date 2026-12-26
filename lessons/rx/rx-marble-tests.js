@@ -43,9 +43,9 @@
         { add: [
           { t: 'cmd', text: 'ng test --no-watch' },
           { t: 'err', text: ' × searchResults > debounces, then switches' },
-          { t: 'err', text: ' AssertionError: expected [ …(2) ] to deeply equal [ …(2) ]' },
-          { t: 'err', text: '-     "frame": 420,' },
-          { t: 'ok', text: '+     "frame": 421,' },
+          { t: 'err', text: ' AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]' },
+          { t: 'del', text: '    "frame": 420,' },
+          { t: 'add', text: '    "frame": 421,' },
           { t: 'err', text: '      Tests  1 failed | 2 passed (3)' }
         ] },
         { add: [

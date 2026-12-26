@@ -1,6 +1,13 @@
 # Angular Field Guide: Plan
 
+_Status 25/12/2026: added 4 lessons (`ajs-require`, `ng-ngmodel`, `ng-custom-control`, `ng-safe-urls`), 99 in all, and error and bug links on lesson pages._ 
+_Status 25/12/2026: added Spot the bug (20 challenges, linked to Review)._ 
+_Status 25/12/2026: added Error lookup (49 common errors, checked against the official pages and the published 22.3.4 packages)._ 
+_Status 24/12/2026: added Review (missed quiz questions come back after 1, 3, 7 and 14 days) and Backup (export and import of all study data)._ 
+_Status 23/12/2026: phases 0–5 are done, plus notes, bookmarks, reading time, interview practice, a What's new page, an engine self-test and the engine upgrades the lesson writers asked for (limits, stacked bars, subscribe marks, waiting spans, diff lines, owner edges, labels that fit)._ 
 _Status 19/12/2026: phases 0–5 are done. All 95 lessons are written, fact-checked and live. Phase 5 added full-text search, quiz scores, per-track progress, glossary tooltips, an accessibility pass and a checked single-file build. A Lighthouse run is still to do (no Lighthouse here; a manual audit was used instead)._
+
+_Checked again 26/12/2026: all 99 lessons were compared with official docs and package source, and about 200 passages were corrected or made clearer. Not run for real: the CLI output samples (no Angular workspace here), and what `ng build` prints when an eager import swallows a lazy route._
 
 ## 1. Goal
 
@@ -31,12 +38,21 @@ angular-field-guide/
   js/player.js            step player (play/pause/step/back/speed, lanes, meters) + keyed diff helper
   js/visuals/*.js         animation primitives: tree, terminal, marbles, flow, timeline
   js/lab.js               one demo per primitive (Visual Lab + preview on planned lessons)
+  js/study.js             review schedule + backup make/read/merge (no DOM)
+  js/error-lookup.js      finds entries for a pasted error (no DOM)
+  js/bugs.js              splits a bug challenge into broken code and fix (no DOM)
   js/app.js               router, nav, roadmap, lesson renderer, code compare, quiz, theme
-  lessons/manifest.js     curriculum: tracks + 95 planned lessons
+  lessons/manifest.js     curriculum: tracks + 99 planned lessons
+  lessons/changelog.js    What's new entries (#/new)
+  lessons/errors.js       error lookup entries (#/errors)
+  lessons/bugs.js         Spot the bug challenges (#/bugs)
   lessons/_template.js    lesson schema (copy this)
   lessons/<track>/*.js    written lessons (ajs, ng, cli, rx, mig)
   tools/build-artifact.js inline everything into one HTML file
-  tools/check.js          pre-deploy check (syntax, script tags, lessons vs manifest); CI runs it
+  tools/check.js          pre-deploy check (syntax, script tags, lessons vs manifest, changelog); CI runs it
+  tools/study.test.js     tests for js/study.js; CI runs it
+  tools/error-lookup.test.js  tests for the error lookup; CI runs it
+  tools/selftest.html     engine self-test in the browser: every visual by step, jump and back (not deployed)
   .github/workflows/deploy.yml  check → stage site files → GitHub Pages
   .gitignore .gitattributes .nojekyll
 ```
@@ -60,10 +76,10 @@ AFG.Player ── reduces each lane's steps into full states (each step only lis
 | Primitive | Status | Shows | Planned lessons |
 |---|---|---|---|
 | `flow` | built | Boxes and arrows: binding direction, digest loop, signal graph, injector tree, proxy | 25 |
-| `timeline` | built | Waterfall bars plus a cursor: lazy loading, @defer, hydration, interceptors, build time | 20 |
+| `timeline` | built | Waterfall or stacked bars, limit lines, a cursor: lazy loading, @defer, hydration, interceptors, build time | 20 |
 | `tree` | built | DOM or component tree: ng-if vs ng-show, track, change-detection pulse, projection, forms badges | 23 |
-| `marbles` | built | RxJS lanes plus a playhead; cancelled values struck out | 14 |
-| `terminal` | built | Typed CLI playback plus a generated-files panel | 13 |
+| `marbles` | built | RxJS lanes plus a playhead; cancelled values struck out; subscribe marks, waiting spans, same-tick stacks | 14 |
+| `terminal` | built | Typed CLI playback, diff lines, and a panel of created, updated and deleted files | 13 |
 | `compare` | built (static) | Code tabs or side by side, for AngularJS vs Angular maps | 0 (code tabs only; no lesson plays it) |
 
 Research suggested some extra primitives. Each is folded into one that already exists:
@@ -81,12 +97,12 @@ Build a new primitive only if a lesson can't be told with these six.
 
 | Track | Beginner | Intermediate | Advanced | Total |
 |---|---|---|---|---|
-| AngularJS 1.x | 6 | 6 | 6 | 18 |
-| Modern Angular | 7 | 8 | 8 | 23 |
+| AngularJS 1.x | 6 | 7 | 6 | 19 |
+| Modern Angular | 7 | 9 | 10 | 26 |
 | CLI & tooling | 6 | 6 | 6 | 18 |
 | RxJS & async | 6 | 7 | 6 | 19 |
 | Migration | 6 | 6 | 5 | 17 |
-| **Total** | **31** | **33** | **31** | **95** |
+| **Total** | **31** | **35** | **33** | **99** |
 
 High-value "gotcha" lessons for mixed and legacy codebases:
 

@@ -14,7 +14,7 @@ There is no build step, no install and no dependencies. Open `index.html` in a b
 python -m http.server 8767 --directory .
 ```
 
-Search (press `/`) looks through the full text of every lesson. Your learned marks and quiz scores stay in your browser only.
+Search (press `/`) looks through the full text of every lesson and your own notes. Learned marks, quiz scores, saved lessons, notes and review questions stay in your browser only. Use the Backup page to save them to a file or move them to another computer.
 
 The routes are:
 
@@ -23,6 +23,12 @@ The routes are:
 | `#/` | Roadmap |
 | `#/lesson/<id>` | One lesson |
 | `#/lab` | Visual Lab: every animation primitive with sample data |
+| `#/errors[/<code>]` | Error lookup: paste a message or type a code, get the cause and fix |
+| `#/bugs[/<id>]` | Spot the bug: click the broken line, then see the fix |
+| `#/practice[/<track>]` | Interview practice: explain a topic, then reveal the lesson's Why and Gotcha |
+| `#/review` | Quiz questions and bugs you missed, asked again after 1, 3, 7 and 14 days |
+| `#/backup` | Export your study data to a file, or import one |
+| `#/new` | What's new, from `lessons/changelog.js` |
 
 ## Add a lesson
 
@@ -36,6 +42,18 @@ The routes are:
 node tools/check.js
 ```
 
+If you changed review, backup, the bug challenges or the error lookup, run the tests too:
+
+```powershell
+node tools/study.test.js
+```
+
+```powershell
+node tools/error-lookup.test.js
+```
+
+After an engine change, also serve the folder and open `http://localhost:8767/tools/selftest.html`. It plays every lesson animation and checks that each step looks the same when you reach it by stepping, jumping or going back.
+
 The check needs no install. It confirms that:
 
 - every JS file parses
@@ -43,7 +61,7 @@ The check needs no install. It confirms that:
 - every lesson file is loaded and matches the manifest
 - every lesson has a "Why" and valid quiz answers
 
-CI runs the same check, and a failure blocks the deploy.
+CI runs the check and the tests, and a failure blocks the deploy.
 
 To check new lesson files before adding their script tags, pass them as arguments (draft mode):
 
@@ -70,11 +88,11 @@ All paths are relative and routing uses the hash (`#/…`), so the site works at
 
 3. On GitHub, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. This is a one-off step.
 4. The **Deploy to GitHub Pages** workflow runs on every push to `main`. It:
-   1. runs `tools/check.js`
+   1. runs `tools/check.js` and the tests in `tools/*.test.js`
    2. copies only `index.html`, `css/`, `js/` and `lessons/` into `_site/`
    3. publishes `_site/`
 
-   Docs, tools and notes are not published. Pull requests run the check only.
+   Docs, tools and notes are not published. Pull requests run the check and tests only.
 
 ### Push an update
 

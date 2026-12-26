@@ -42,6 +42,7 @@ AFG.lesson({
     { label: 'AngularJS 1.x', lang: 'ts', src: `// same leak, older API: $interval keeps running after the view is gone
 function TickerCtrl($scope, $interval) {
   var vm = this;
+  vm.n = 0;
   var stop = $interval(function () { vm.n++; }, 200);
 
   // without this, every visit to the page adds another timer

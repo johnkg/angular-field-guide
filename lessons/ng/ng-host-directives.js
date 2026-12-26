@@ -4,7 +4,7 @@
   const A = (s2, b2, extra) => [
     { k: 'tb', d: 0, label: '<app-toolbar>' },
     { k: 'b1', d: 1, label: '<save-btn appTooltip appRipple appTrackClick>' },
-    { k: 'b2', d: 1, label: '<save-btn appTooltip appRipple>', s: s2, badge: b2 }
+    { k: 'b2', d: 1, label: s2 ? '<save-btn appTooltip appRipple>' : '<save-btn appTooltip appRipple appTrackClick>', s: s2, badge: b2 }
   ].concat(extra || []);
   const kids = (p, s, badges) => [
     { k: p + 'r', d: 2, label: '+ Ripple', s: s, badge: (badges || {}).r || '' },

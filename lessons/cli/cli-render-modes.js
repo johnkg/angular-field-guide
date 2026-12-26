@@ -100,7 +100,8 @@ Server bundles
 Initial chunk files   | Names        |  Raw size
 server.mjs            | server       |   1.20 MB
 ...
-Application bundle generation complete. [6.4 seconds] - Prerendered 5 static routes.
+Prerendered 5 static routes.
+Application bundle generation complete. [6.400 seconds] - 2026-12-26T09:00:00.000Z
 Output location: C:/src/shop/dist/shop
 
 dist/shop/

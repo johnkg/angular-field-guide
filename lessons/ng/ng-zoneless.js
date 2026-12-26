@@ -12,10 +12,10 @@
 
   const zone = [
     { meters: M(0, 0), nodes: nodes({}, '') },
-    { meters: M(60, 300, 'bad'), nodes: nodes({ map: 'focus' }, 'check', { map: 'mousemove ×60/s', app: 'tick ×60' }) },
-    { meters: M(1, 5), nodes: nodes({ clock: 'focus' }, 'check', { clock: 'setInterval 1s' }) },
-    { meters: M(1, 5), nodes: nodes({ map: 'focus', results: 'check' }, 'check', { map: "map.on('click')", results: 'selected = id' }) },
-    { meters: M(1, 5), nodes: nodes({ map: 'focus' }, 'check', { map: "map.on('click')", results: 'selected.set(id)' }) }
+    { meters: M(60, 240, 'bad'), nodes: nodes({ map: 'focus' }, 'check', { map: 'mousemove ×60/s', app: 'tick ×60' }) },
+    { meters: M(1, 4), nodes: nodes({ clock: 'focus', map: '' }, 'check', { clock: 'setInterval 1s' }) },
+    { meters: M(1, 4), nodes: nodes({ map: 'focus', results: 'check' }, 'check', { map: "map.on('click')", results: 'selected = id' }) },
+    { meters: M(1, 4), nodes: nodes({ map: 'focus' }, 'check', { map: "map.on('click')", results: 'selected.set(id)' }) }
   ];
   const zoneless = [
     { meters: M(0, 0), nodes: nodes({}, 'onpush') },
@@ -105,7 +105,7 @@ export const appConfig: ApplicationConfig = {
     tips: [
       'Remove <code>NgZone.onStable</code>, <code>onUnstable</code> and <code>onMicrotaskEmpty</code> subscriptions. <b>Why:</b> they never emit without zone.js, so code waiting on them silently never runs. Use <code>afterNextRender</code> or <code>afterEveryRender</code> instead.',
       'Do not branch on <code>NgZone.isStable</code>. <b>Why:</b> it is always <code>true</code> in a zoneless app, so the "wait until stable" path is skipped.',
-      'With SSR, wrap async work the page needs in <code>PendingTasks</code> (or <code>pendingUntilEvent()</code> for observables). <b>Why:</b> without zone.js the server cannot tell when the app is done loading, and may send HTML before your data arrived.',
+      'With SSR, wrap your own async work that the page needs (a timer, <code>fetch</code>, an SDK call) in <code>PendingTasks</code> (or <code>pendingUntilEvent()</code> for observables). <b>Why:</b> Angular already waits for the router and <code>HttpClient</code>, but without zone.js it cannot see other async work, and may send the HTML before your data arrived.',
       'In tests, prefer <code>await fixture.whenStable()</code> over <code>fixture.detectChanges()</code>. <b>Why:</b> it uses the same notifications as production, so a missing signal shows up as a failing test instead of a stale screen in the browser.'
     ],
 

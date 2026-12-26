@@ -80,6 +80,7 @@
     });
 
     // a burst of events: queue them, one digest for the lot
+    vm.prices = {};
     socket.on('price', function (p) {
       $scope.$applyAsync(function () { vm.prices[p.id] = p.value; });
     });

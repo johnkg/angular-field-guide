@@ -59,7 +59,7 @@
 </div>
 
 <script src="legacy-app.js"></script>
-<script src="angular-widgets.js"></script>` },
+<script type="module" src="angular-widgets.js"></script>` },
       { label: 'Angular v22', lang: 'ts', src: `// angular-widgets: one Angular app that only registers custom elements
 import { Component, input } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';

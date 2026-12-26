@@ -17,8 +17,8 @@
     { meters: M(0), nodes: nodes({}, '') },
     { meters: M(6), nodes: nodes({ c2: 'focus' }, 'check', { c2: '(click) add' }) },
     { meters: M(6), nodes: nodes({ badge: 'focus' }, 'check', { badge: 'count 2 → 3' }) },
-    { meters: M(6), nodes: nodes({ app: 'focus' }, 'check', { app: 'products.push(p)' }, [{ k: 'c3', d: 2, label: '<product-card> #3', s: 'new', badge: 'works by accident' }]) },
-    { meters: M(6), nodes: nodes({ app: 'focus' }, 'check', { app: 'products.update(…)' }, [{ k: 'c3', d: 2, label: '<product-card> #3', badge: '' }]) }
+    { meters: M(7), nodes: nodes({ app: 'focus' }, 'check', { app: 'products.push(p)' }, [{ k: 'c3', d: 2, label: '<product-card> #3', s: 'new', badge: 'works by accident' }]) },
+    { meters: M(7), nodes: nodes({ app: 'focus' }, 'check', { app: 'products.update(…)' }, [{ k: 'c3', d: 2, label: '<product-card> #3', badge: '' }]) }
   ];
   const onpush = [
     { meters: M(0), nodes: nodes({}, 'onpush') },
@@ -30,7 +30,7 @@
 
   AFG.lesson({
     id: 'ng-onpush',
-    lead: 'Change detection decides which components re-read their bindings. In v22, <b>OnPush is the default</b>: a component is checked only when something marks it. The old <code>Default</code> strategy is now called <code>Eager</code>, which checks the component on every pass.',
+    lead: 'Change detection decides which components re-read their bindings. In v22, <b>OnPush is the default</b>: a component is checked only when something marks it. The old <code>Default</code> strategy is now called <code>Eager</code>, which checks the component every time a pass reaches it.',
     why: 'With Eager, one click re-reads the bindings of every component on the screen. On a page with hundreds of rows that is wasted work on every keystroke. OnPush skips any component whose inputs, events and signals did not change. The price is that code that mutates objects in place, or changes plain fields from timers, stops updating the screen.',
 
     visual: {
@@ -39,7 +39,7 @@
         'A click in card #2. Eager checks all six. OnPush marks the card and its ancestors, then skips the header, card #1 and the badge.',
         'A signal that <code>app-root</code> reads changes and passes a new <code>[count]</code> to the badge. OnPush checks the root and the one child whose input changed.',
         'A handler in the root does <code>products.push(p)</code> on a plain array. The list gets the <b>same reference</b>, so OnPush skips it and card #3 never appears. Eager re-reads everything and shows it, which hides the bug.',
-        'Fix: give the list a new array, <code>products.update(a => [...a, p])</code>. The input changed, so the list is checked and card #3 is created.'
+        'Fix: make <code>products</code> a signal and give the list a new array, <code>products.update(a => [...a, p])</code>. The input changed, so the list is checked and card #3 is created.'
       ],
       lanes: [
         { label: 'Eager (was Default)', type: 'tree', steps: eager },
@@ -109,11 +109,11 @@ export class LegacyGrid {}` },
     tips: [
       'Treat inputs as immutable: replace arrays and objects instead of mutating them. <b>Why:</b> OnPush compares inputs by reference, so a mutated array looks unchanged and the child never re-renders.',
       'Put template state in signals. <b>Why:</b> a changed signal marks exactly the components that read it, so OnPush (and zoneless) refresh them without you calling anything.',
-      'After the v22 migration, search for <code>ChangeDetectionStrategy.Eager</code> and remove it one component at a time. <b>Why:</b> each Eager component is re-checked on every pass, so the speed gain only arrives as they go.',
+      'After the v22 migration, search for <code>ChangeDetectionStrategy.Eager</code> and remove it one component at a time. <b>Why:</b> an Eager component is re-checked every time a pass reaches it, so the speed gain only arrives as they go.',
       'A component with nothing but signal-driven templates needs no strategy line at all. <b>Why:</b> OnPush is the default, so writing <code>OnPush</code> explicitly in v22 is just noise.'
     ],
 
-    gotcha: 'A test or a demo works, but the screen goes stale in production after the upgrade. The usual cause is <code>this.items.push(x)</code> or <code>this.user.name = …</code> on an object that a child receives as an input. <b>Why:</b> Eager re-read every binding, so in-place mutation used to show up anyway. OnPush only notices a new reference.',
+    gotcha: 'A test or a demo works, but the screen goes stale once you remove <code>Eager</code>. The usual cause is <code>this.items.push(x)</code> or <code>this.user.name = …</code> on an object that a child receives as an input. <b>Why:</b> Eager re-read every binding, so in-place mutation used to show up anyway. OnPush only notices a new reference.',
 
     quiz: [
       { q: 'In v22, a component has no <code>changeDetection</code> setting. What strategy does it use?', options: ['Eager', 'Default', 'OnPush', 'It depends on whether zone.js is loaded'], answer: 2, why: 'OnPush is the default from v22. The old Default strategy is renamed Eager and is only used when you write it.' },

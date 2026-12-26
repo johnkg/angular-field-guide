@@ -103,7 +103,7 @@ export const authGuard: CanActivateFn = () => inject(Auth).isLoggedIn();` }
       'Use <code>inject(X, { optional: true })</code> for dependencies that may not exist. <b>Why:</b> you get <code>null</code> instead of an NG0201 crash, and the type tells you to handle it.'
     ],
 
-    gotcha: 'Calling <code>inject()</code> inside a method, <code>ngOnInit</code>, a <code>subscribe</code> callback or a <code>setTimeout</code> throws NG0203. <b>Why:</b> <code>inject()</code> only works while Angular is creating the class (constructor, field initializers, provider factories). Inject into a field first, then use the field anywhere.',
+    gotcha: 'Calling <code>inject()</code> inside a method, <code>ngOnInit</code>, a <code>subscribe</code> callback or a <code>setTimeout</code> throws NG0203. <b>Why:</b> <code>inject()</code> only works while Angular is creating the class (constructor, field initializers, provider factories) or calling a function for you, such as a guard or an interceptor. Inject into a field first, then use the field anywhere.',
 
     quiz: [
       { q: 'CartStore is listed in providers of &lt;app-cart>. The page shows two carts. How many CartStore instances exist?', options: ['One, shared', 'Two, one per &lt;app-cart>', 'None until you add providedIn: \'root\'', 'One per &lt;app-cart-line>'], answer: 1, why: 'Component providers create one instance per component instance. Children of each cart find their own cart\'s store first.' },

@@ -25,10 +25,10 @@
       nodes: run('<user-badge> appears', { dc: 'ok' }, { dc: 'created' }),
       edges: [{ from: 'ev', to: 'dc', s: 'pulse' }] },
     { meters: [{ label: 'Angular booted', value: 'first' }, { label: 'digests / event', value: 2, tone: 'warn' }],
-      nodes: run('keystroke in ng-model', { dig: 'bad', zone: 'hot', cd: 'hot', dc: 'hot' }, { dig: '×2', cd: 'all', dc: '' }),
-      edges: [{ from: 'ev', to: 'dig', label: '$apply', s: 'pulse' }, { from: 'ev', to: 'zone', s: 'pulse' }, { from: 'zone', to: 'dig', label: 'again', s: 'pulse' }, { from: 'zone', to: 'cd', s: 'pulse' }, { from: 'dig', to: 'dc', s: 'pulse' }] },
+      nodes: run('keystroke in ng-model', { dig: 'bad', zone: 'hot', cd: 'hot', dc: 'hot' }, { dig: '×2', cd: 'tick', dc: '' }),
+      edges: [{ from: 'ev', to: 'dig', s: 'pulse' }, { from: 'ev', to: 'zone', s: 'pulse' }, { from: 'zone', to: 'dig', label: 'again', s: 'pulse' }, { from: 'zone', to: 'cd', s: 'pulse' }, { from: 'dig', to: 'dc', s: 'pulse' }] },
     { meters: [{ label: 'Angular booted', value: 'first' }, { label: 'digests / event', value: 1, tone: 'bad' }],
-      nodes: run('mousemove in an Angular chart', { dig: 'bad', zone: 'hot', cd: 'hot', dc: 'hot' }, { dig: 'whole app', cd: 'all' }),
+      nodes: run('mousemove in an Angular chart', { dig: 'bad', zone: 'hot', cd: 'hot', dc: 'hot' }, { dig: 'whole app', cd: 'tick' }),
       edges: [{ from: 'ev', to: 'zone', s: 'pulse' }, { from: 'zone', to: 'cd', s: 'pulse' }, { from: 'zone', to: 'dig', s: 'pulse' }, { from: 'dig', to: 'dc', s: 'pulse' }] },
     { meters: [{ label: 'Angular booted', value: 'first' }, { label: 'sync', value: 'automatic', tone: 'good' }],
       nodes: run('any change, either side', { zone: 'ok', dig: 'ok', cd: 'ok', dc: 'ok' }, {}),
@@ -47,8 +47,8 @@
       nodes: run('<user-badge> appears', { cd: 'ok', dc: 'ok' }, { cd: 'boots now', dc: 'created' }),
       edges: [{ from: 'ev', to: 'cd', label: 'bootstrapFn', s: 'pulse' }, { from: 'cd', to: 'dc', s: 'pulse' }] },
     { meters: [{ label: 'Angular booted', value: 'on demand', tone: 'good' }, { label: 'digests / event', value: 1, tone: 'good' }],
-      nodes: run('keystroke in ng-model', { dig: 'ok', zone: 'dim', cd: 'dim', dc: 'hot' }, { dig: '×1', dc: 'badge only' }),
-      edges: [{ from: 'ev', to: 'dig', label: '$apply', s: 'pulse' }, { from: 'dig', to: 'dc', s: 'pulse' }, { from: 'ev', to: 'zone', s: 'dim' }] },
+      nodes: run('keystroke in ng-model', { dig: 'ok', zone: 'dim', cd: 'hot', dc: 'hot' }, { dig: '×1', cd: 'one tick', dc: 'inside ngZone.run()' }),
+      edges: [{ from: 'ev', to: 'dig', s: 'pulse' }, { from: 'dig', to: 'dc', s: 'pulse' }, { from: 'dc', to: 'cd', s: 'pulse' }, { from: 'ev', to: 'zone', s: 'dim' }] },
     { meters: [{ label: 'Angular booted', value: 'on demand', tone: 'good' }, { label: 'digests / event', value: 0, tone: 'good' }],
       nodes: run('mousemove in an Angular chart', { dig: 'dim', zone: 'hot', cd: 'hot', dc: 'dim' }, { cd: 'Angular only' }),
       edges: [{ from: 'ev', to: 'zone', s: 'pulse' }, { from: 'zone', to: 'cd', s: 'pulse' }, { from: 'zone', to: 'dig', s: 'dim' }] },
@@ -60,13 +60,13 @@
   AFG.lesson({
     id: 'mig-upgrade-bootstrap',
     lead: 'There are two ways to boot a hybrid app. <code>UpgradeModule</code> starts Angular first, boots AngularJS inside Angular\'s zone and keeps both in sync automatically. <code>downgradeModule</code> lets AngularJS boot as usual and starts Angular only when the first Angular component is needed, and you keep the two in sync yourself.',
-    why: 'The choice decides who triggers change detection, and so how much work every event costs. With <code>UpgradeModule</code> an AngularJS keystroke runs two full digests plus an Angular tick, and every mouse move in an Angular widget digests the whole AngularJS app. With <code>downgradeModule</code> those costs disappear, but a change Angular makes to AngularJS data does not show until something calls <code>$apply()</code>.',
+    why: 'The choice decides who triggers change detection, and so how much work every event costs. With <code>UpgradeModule</code> an AngularJS keystroke runs two full digests plus an Angular tick, and every mouse move in an Angular widget digests the whole AngularJS app. With <code>downgradeModule</code> the keystroke runs one digest and the mouse move runs none, but a change Angular makes to AngularJS data does not show until something calls <code>$apply()</code>.',
 
     visual: {
       captions: [
         'Boot. <code>UpgradeModule</code>: Angular boots first, then <code>ngDoBootstrap()</code> boots AngularJS inside NgZone. <code>downgradeModule</code>: AngularJS boots on its own, outside any zone, and Angular has not started.',
-        'The first downgraded component appears. With <code>downgradeModule</code>, Angular boots now, once, so pages without Angular components never pay for it.',
-        'A keystroke in an AngularJS input. <code>UpgradeModule</code>: <code>ng-model</code> digests, then the zone turn ends and the bridge digests again, and Angular checks its tree too. <code>downgradeModule</code>: one digest, and only the downgraded component\'s own <code>$watch</code> checks it.',
+        'The first downgraded component appears. With <code>downgradeModule</code>, Angular boots now, once, so pages without Angular components never pay for starting it.',
+        'A keystroke in an AngularJS input. <code>UpgradeModule</code>: <code>ng-model</code> digests, then the zone turn ends and the bridge digests again, and an Angular tick runs too. <code>downgradeModule</code>: one digest. The downgraded component\'s <code>$watch</code> checks it inside <code>ngZone.run()</code>, which also causes one Angular tick (<code>propagateDigest: false</code> avoids that).',
         'A <code>mousemove</code> listener in an Angular chart. <code>UpgradeModule</code> digests the whole AngularJS app on every move. <code>downgradeModule</code> only runs Angular change detection.',
         'The trade-off: <code>UpgradeModule</code> is automatic and simple but pays on every event; <code>downgradeModule</code> is cheaper but you call <code>$apply()</code> or <code>ngZone.run()</code> when one side changes the other\'s data.'
       ],
@@ -135,12 +135,12 @@ angular.bootstrap(document.body, ['app', ngLazy], { strictDi: true });` }
 
     tips: [
       'Start with <code>UpgradeModule</code> unless profiling shows digests are the problem. <b>Why:</b> automatic sync means fewer "it did not update" bugs while the team is learning the hybrid; switch when the double digest actually hurts.',
-      'Pick <code>downgradeModule</code> for big, change-heavy AngularJS apps, or when Angular is only on a few pages. <b>Why:</b> AngularJS stays out of the zone, so Angular events no longer digest the whole old app, and Angular is not even downloaded until it is needed.',
+      'Pick <code>downgradeModule</code> for big, change-heavy AngularJS apps, or when Angular is only on a few pages. <b>Why:</b> AngularJS stays out of the zone, so Angular events no longer digest the whole old app, and Angular does not start until it is needed. It is still in the main bundle, unless you pass a function that loads the module with <code>import()</code>.',
       'Keep <code>zone.js</code> in <code>main.ts</code> or the <code>polyfills</code> list for both setups, even though new v21+ apps are zoneless. <b>Why:</b> since v21 <code>UpgradeModule</code>, and <code>downgradeModule()</code> given an NgModule class, switch the app to NgZone change detection themselves, and NgZone throws at startup (NG0908) when zone.js is missing. A custom bootstrap function passed to <code>downgradeModule()</code> gets the zoneless default instead.',
       'Remove <code>ng-app</code> from <code>index.html</code>. <b>Why:</b> with it AngularJS boots itself before Angular, outside the zone, and then a second bootstrap on the same element fails.'
     ],
 
-    gotcha: 'The documented hybrid bootstrap is NgModule-based: <code>UpgradeModule.bootstrap()</code> is called from <code>ngDoBootstrap()</code>, and <code>downgradeModule()</code> takes an NgModule class or a function returning an <code>NgModuleRef</code>. There is no documented <code>bootstrapApplication()</code> form. Your components and services can still be standalone; only the small bootstrap module stays an NgModule until AngularJS is removed.',
+    gotcha: 'The documented hybrid bootstrap is NgModule-based: <code>UpgradeModule.bootstrap()</code> is called from <code>ngDoBootstrap()</code>, and <code>downgradeModule()</code> takes an NgModule class or a function returning a promise of an <code>NgModuleRef</code>. There is no documented <code>bootstrapApplication()</code> form. Your components and services can still be standalone; only the small bootstrap module stays an NgModule until AngularJS is removed.',
 
     quiz: [
       { q: 'With <code>UpgradeModule</code>, which boots first?', options: ['AngularJS, then Angular', 'Angular, then AngularJS from <code>ngDoBootstrap()</code>', 'Both at the same time', 'Whichever is listed first in <code>index.html</code>'], answer: 1, why: 'Angular boots the NgModule, and its <code>ngDoBootstrap()</code> calls <code>upgrade.bootstrap()</code>, so AngularJS starts inside Angular\'s zone.' },

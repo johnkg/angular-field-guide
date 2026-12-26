@@ -5,7 +5,7 @@
   AFG.lesson({
     id: 'ajs-if-show',
     lead: '<code>ng-if</code> takes the element out of the DOM. <code>ng-show</code> leaves it in and hides it with CSS. They look the same on screen, but they behave very differently.',
-    why: 'Watchers inside a hidden <code>ng-show</code> block keep running on every digest, so a page full of hidden panels stays slow. <code>ng-if</code> destroys its block, so typed input and component state are lost each time it hides.',
+    why: 'Watchers inside a hidden <code>ng-show</code> block keep running on every digest, so a page full of hidden panels stays slow. <code>ng-if</code> destroys its block, so anything kept only in its own scope or components is lost each time it hides.',
 
     visual: {
       captions: [
@@ -73,7 +73,7 @@
 
     quiz: [
       { q: 'A settings panel is opened about once per session and holds 200 bindings. Which directive should it use?', options: ['ng-show', 'ng-if', 'ng-hide', 'Either; they cost the same'], answer: 1, why: 'While closed, ng-if keeps those 200 watchers out of every digest. ng-show and ng-hide would keep checking them even when the panel is hidden.' },
-      { q: 'A user types into an input inside an ng-if block, hides the block, then shows it again. What happens to the text?', options: ['It is lost, because the block and its scope were rebuilt', 'It is kept, because Angular caches it', 'It is kept only if track by is used', 'It moves to $rootScope'], answer: 0, why: 'ng-if destroys the element and its child scope when it hides, then compiles fresh ones. Anything stored only on that scope is gone.' },
+      { q: 'An input inside an ng-if block has ng-model="draft" (no dot). The user types, hides the block, then shows it again. What happens to the text?', options: ['It is lost, because the block and its scope were rebuilt', 'It is kept, because Angular caches it', 'It is kept only if track by is used', 'It moves to $rootScope'], answer: 0, why: 'ng-if destroys the element and its child scope when it hides, then compiles fresh ones. draft lived only on that scope, so it is gone. With ng-model="vm.draft" the text lives on the controller and comes back.' },
       { q: 'What does ng-show actually do when its expression is false?', options: ['Removes the element', 'Sets visibility: hidden', 'Adds the ng-hide class (display: none !important)', 'Stops the element\'s watchers'], answer: 2, why: 'ng-show only toggles the ng-hide CSS class. The element, its scope and its watchers all stay alive.' }
     ]
   });

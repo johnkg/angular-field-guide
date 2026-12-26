@@ -55,8 +55,8 @@
   var canceller;
   // $watch only fires when the value really changed (like distinctUntilChanged)
   $scope.$watch('vm.q', function (q) {
+    if (canceller) canceller.resolve();          // first: abort the old request (like switchMap)
     if (!q || q.length < 2) { vm.hits = []; return; }
-    if (canceller) canceller.resolve();          // abort the old request (like switchMap)
     canceller = $q.defer();
     $http.get('/api/search', { params: { q: q }, timeout: canceller.promise })
       .then(function (r) { vm.hits = r.data; },

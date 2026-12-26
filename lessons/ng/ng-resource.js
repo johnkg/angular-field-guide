@@ -46,13 +46,14 @@
 var canceller;
 vm.load = function (id) {
   if (canceller) canceller.resolve();          // abort the previous request
-  canceller = $q.defer();
+  var mine = canceller = $q.defer();
   vm.loading = true;
   vm.error = null;
-  $http.get('/api/users/' + id, { timeout: canceller.promise })
+  $http.get('/api/users/' + id, { timeout: mine.promise })
     .then(function (res) { vm.user = res.data; })
     .catch(function (err) { if (err.xhrStatus !== 'abort') vm.error = err; })
-    .finally(function () { vm.loading = false; });
+    // an aborted request also ends up here: only the latest may clear the flag
+    .finally(function () { if (mine === canceller) vm.loading = false; });
 };` },
       { label: 'Angular v22', lang: 'ts', src: `import { Component, input } from '@angular/core';
 import { httpResource } from '@angular/common/http';

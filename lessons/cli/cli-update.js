@@ -24,14 +24,14 @@ AFG.lesson({
           { t: 'dim', text: '** Executing migrations of package \'@angular/core\' **' },
           { t: 'ok', text: '  Migration completed (3 files modified).' },
           { t: 'warn', text: '** Optional migrations of package \'@angular/core\' **' }, { t: 'dim', text: '? Select the migrations that you\'d like to run (Press <space> to select)' }],
-        files: ['+ package.json', '+ angular.json', 'src/app/app.ts', '+ src/app/user-list/user-list.ts', '+ src/main.ts'] },
+        files: ['~ package.json', '~ angular.json', 'src/app/app.ts', '~ src/app/user-list/user-list.ts', '~ src/main.ts'] },
       { caption: 'Prove v21 works before going on: build and test, then commit, so the next migration diff contains only the next major\'s changes.',
         add: [{ t: 'cmd', text: 'ng build && ng test --no-watch' }, { t: 'ok', text: 'Application bundle generation complete. [3.2 seconds]' }, { t: 'ok', text: '      Tests  24 passed (24)' }],
         files: ['package.json', 'angular.json', 'src/app/app.ts', 'src/app/user-list/user-list.ts', 'src/main.ts'] },
       { caption: 'Now repeat for v22: same command, next number, its own migrations.',
         add: [{ t: 'cmd', text: 'ng update @angular/core@22 @angular/cli@22' }, { t: 'ok', text: '✔ Packages successfully installed.' },
           { t: 'dim', text: '** Executing migrations of package \'@angular/core\' **' }, { t: 'ok', text: '  Migration completed (5 files modified).' }],
-        files: ['+ package.json', '+ angular.json', '+ src/app/app.ts', '+ src/app/user-list/user-list.ts', 'src/main.ts'] }
+        files: ['~ package.json', '~ angular.json', '~ src/app/app.ts', '~ src/app/user-list/user-list.ts', 'src/main.ts'] }
     ]
   },
 

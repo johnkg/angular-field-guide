@@ -108,7 +108,7 @@ export class AppHeader {
       'Use an <code>InjectionToken</code> (or the service class when it is already TypeScript) as the Angular key for an upgraded service. <b>Why:</b> a string token like <code>\'userService\'</code> has no type, so every consumer gets <code>any</code> and typos only fail at runtime.',
       'Only root-level Angular services can be downgraded. <b>Why:</b> AngularJS has one global injector, so it can only see services from Angular\'s root injector; a service provided on a component never reaches it.',
       'With <code>downgradeModule</code>, AngularJS code may only use a downgraded service where a downgraded component has already booted Angular. <b>Why:</b> Angular starts lazily, so a run block or an AngularJS-only page that asks too early gets "Trying to get the Angular injector before bootstrapping".',
-      'Promises from an upgraded AngularJS service are <code>$q</code> promises. <b>Why:</b> their callbacks run inside a digest, so convert them (<code>firstValueFrom</code>, or rewrite the service with <code>HttpClient</code>) before the AngularJS side goes away.',
+      'Promises from an upgraded AngularJS service are <code>$q</code> promises. <b>Why:</b> their callbacks run inside a digest, so convert them (<code>from(promise)</code> for an Observable, <code>Promise.resolve(promise)</code> for a native promise, or rewrite the service with <code>HttpClient</code>) before the AngularJS side goes away.',
       'Keep shared state in signals inside the Angular service. <b>Why:</b> OnPush Angular views (the v22 default) refresh when the signal changes, no matter which framework called <code>add()</code>.'
     ],
 

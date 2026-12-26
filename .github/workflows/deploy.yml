@@ -27,6 +27,10 @@ jobs:
           node-version: 22
       - name: Check site
         run: node tools/check.js
+      - name: Test review and backup logic
+        run: node tools/study.test.js
+      - name: Test error lookup
+        run: node tools/error-lookup.test.js
       # publish only the site, not docs/tools/notes
       - name: Stage site
         run: |

@@ -43,14 +43,14 @@
     code: [
       { label: 'app.config.ts', lang: 'ts', src: `import { ApplicationConfig } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withFetch()),
+    provideHttpClient(),   // uses fetch by default since v22
     // Hydration + HttpClient transfer cache. In v22 incremental hydration is on
     // by default and turns event replay on with it; withEventReplay() is only
     // needed if you opt out with withNoIncrementalHydration().

@@ -76,7 +76,7 @@ this.user.update(u => ({ ...u, name: 'Ana' }));` }
 
     quiz: [
       { q: 'qty.set(3) is called, but nothing reads total() yet. How many times has total recalculated?', options: ['Once', 'Zero; computed is lazy until it is read', 'Twice', 'Once for every dependency'], answer: 1, why: 'A computed is only marked stale. It recalculates the next time something reads it.' },
-      { q: 'items() holds an array. Which line updates the screen?', options: ['items().push(x)', 'items().length++', 'items.update(a => [...a, x])', 'items.set(items())'], answer: 2, why: 'Signals compare by reference. Only a new array tells dependents that something changed; mutating in place or setting the same reference does not.' },
+      { q: 'A computed reads items(), which holds an array. Which line makes it recalculate?', options: ['items().push(x)', 'items().length++', 'items.update(a => [...a, x])', 'items.set(items())'], answer: 2, why: 'Signals compare by reference. Only a new array tells dependents that something changed; mutating in place or setting the same reference does not.' },
       { q: 'You need a value derived from two signals. What should you use?', options: ['computed()', 'effect() that calls set()', 'A getter called from the template', 'setInterval'], answer: 0, why: 'computed is cached, lazy and tracks its dependencies. An effect that copies values causes extra passes and can loop.' }
     ]
   });

@@ -23,7 +23,7 @@
   AFG.lesson({
     id: 'rx-schedulers',
     lead: 'A scheduler decides <b>when</b> RxJS runs a piece of work: right now (no scheduler, or <code>queueScheduler</code>), in a microtask (<code>asapScheduler</code>), in a timer macrotask (<code>asyncScheduler</code>) or just before the next paint (<code>animationFrameScheduler</code>). <code>observeOn</code> moves where values are delivered; <code>subscribeOn</code> moves when the subscription starts.',
-    why: 'Timing bugs come from assuming the wrong one: code after <code>subscribe()</code> that expects a value <code>of()</code> already delivered, a <code>delay(0)</code> that lets the browser paint a flash of the old state, or a scroll handler that writes styles 30 times per frame. Knowing the queue each scheduler uses tells you what has already happened when your code runs.',
+    why: 'Timing bugs come from assuming the wrong one: code after <code>subscribe()</code> that expects a value <code>of()</code> already delivered, a <code>delay(0)</code> that lets the browser paint a flash of the old state, or a socket handler that repaints a chart 30 times per frame. Knowing the queue each scheduler uses tells you what has already happened when your code runs.',
 
     visual: {
       interval: 2300,
@@ -76,25 +76,27 @@ from(bigArray).pipe(subscribeOn(asyncScheduler)).subscribe(render);
 // observeOn: the source runs now; each value is DELIVERED later,
 // here as a microtask, after the current code has finished
 from(bigArray).pipe(observeOn(asapScheduler)).subscribe(render);` },
-      { label: 'One update per frame', lang: 'ts', src: `import { Component, signal } from '@angular/core';
+      { label: 'One update per frame', lang: 'ts', src: `import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { animationFrameScheduler, auditTime, fromEvent, map } from 'rxjs';
+import { animationFrameScheduler, auditTime } from 'rxjs';
 
 @Component({
-  selector: 'app-progress',
-  template: \`<div class="bar" [style.width.%]="progress()"></div>\`
+  selector: 'app-price-chart',
+  template: \`<canvas #chart width="600" height="200"></canvas>\`
 })
-export class Progress {
-  progress = signal(0);
+export class PriceChart {
+  private canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('chart');
 
   constructor() {
-    fromEvent(window, 'scroll').pipe(
-      // at most one value per frame, read just before paint
+    // a socket feed can push many messages per frame
+    inject(PriceFeed).prices$.pipe(
+      // keep the latest one, delivered once per frame, just before paint
       auditTime(0, animationFrameScheduler),
-      map(() => 100 * scrollY / (document.body.scrollHeight - innerHeight)),
       takeUntilDestroyed()
-    ).subscribe(p => this.progress.set(p));
+    ).subscribe(prices => this.draw(prices));
   }
+
+  private draw(prices: number[]) { /* repaint this.canvas() */ }
 }` }
     ],
 
@@ -102,11 +104,11 @@ export class Progress {
       'With no scheduler, <code>of</code>, <code>from(array)</code> and a <code>BehaviorSubject</code> deliver synchronously inside <code>subscribe()</code>. <b>Why:</b> the line after <code>subscribe</code> already sees the value, which is why <code>toSignal(behavior$, { requireSync: true })</code> works.',
       '<code>delay(0)</code> and <code>timer(0)</code> are timer macrotasks, not microtasks. <b>Why:</b> the browser may paint in between, so a "wait a tick" with <code>delay(0)</code> can show one frame of the old state.',
       'Use <code>asapScheduler</code> when you need "after this code, before anything is painted". <b>Why:</b> microtasks all run before the next timer and the next render, so the user never sees the in-between state.',
-      'Use <code>auditTime(0, animationFrameScheduler)</code> for scroll, resize and pointer-move handlers that touch the layout. <b>Why:</b> those events can fire many times per frame; one write per frame avoids forced layouts and jank.',
+      'Use <code>auditTime(0, animationFrameScheduler)</code> for sources that can emit many times per frame, such as a socket feed that repaints a chart. <b>Why:</b> the user sees one picture per frame, so the extra repaints are wasted work. <code>scroll</code> and <code>resize</code> do not need it: browsers already send them about once per frame.',
       '<code>queueScheduler</code> exists for recursion. <b>Why:</b> work it schedules from inside its own task waits until that task ends instead of running nested, so a task that reschedules itself loops without growing the call stack.'
     ],
 
-    gotcha: '<code>observeOn(animationFrameScheduler)</code> does not throttle. Every value is still delivered, just in the next frame, so 20 scroll events in one frame still mean 20 style writes in a row. To keep only the last one per frame, use <code>auditTime(0, animationFrameScheduler)</code>.',
+    gotcha: '<code>observeOn(animationFrameScheduler)</code> does not throttle. Every value is still delivered, just in the next frame, so 20 socket messages in one frame still mean 20 repaints in a row. To keep only the last one per frame, use <code>auditTime(0, animationFrameScheduler)</code>.',
 
     quiz: [
       { q: 'Which runs first: <code>asyncScheduler.schedule(a)</code> or <code>Promise.resolve().then(b)</code>, scheduled in that order?', options: ['a, because it was scheduled first', 'b, because a Promise callback is a microtask and asyncScheduler uses a timer', 'They run at the same time', 'It depends on the browser'], answer: 1, why: 'asyncScheduler uses setInterval, a macrotask. All microtasks, including Promise callbacks, run before the next macrotask, whatever order they were scheduled in.' },

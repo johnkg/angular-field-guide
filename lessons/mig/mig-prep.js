@@ -131,7 +131,7 @@ export class UserList {
     tips: [
       'Add <code>ng-strict-di</code> (or <code>{ strictDi: true }</code>) first, in development. <b>Why:</b> it turns every missing annotation into an immediate error on first use, instead of a blank screen in the minified production build.',
       'Turn on <code>allowJs</code> in <code>tsconfig.json</code> and convert one folder at a time. <b>Why:</b> renaming 300 files in one commit hides real type errors in noise; mixed <code>.js</code>/<code>.ts</code> builds fine.',
-      'Use <code>$onInit</code> instead of constructor work, and <code>&lt;</code> / <code>&amp;</code> bindings instead of <code>=</code>. <b>Why:</b> they map straight onto <code>ngOnInit</code>, <code>input()</code> and <code>output()</code>; two-way <code>=</code> bindings have no clean equivalent across the bridge.',
+      'Use <code>$onInit</code> instead of constructor work, and <code>&lt;</code> / <code>&amp;</code> bindings instead of <code>=</code>. <b>Why:</b> they map straight onto <code>ngOnInit</code>, <code>input()</code> and <code>output()</code>; a two-way <code>=</code> crosses the bridge as an input plus a <code>nameChange</code> output, which is more wiring and harder to trace.',
       'Remove <code>$scope.$watch</code> and <code>$scope.$on</code> from components where you can (use <code>$onChanges</code>, or a service). <b>Why:</b> <code>$scope</code> does not exist in Angular, so every use is code you will rewrite twice.',
       'Stop adding features in the old style. <b>Why:</b> every new <code>ng-controller</code> screen grows the migration backlog you are trying to shrink.'
     ],

@@ -116,7 +116,7 @@ export class AppModule {
       'From v8, <code>LocationUpgradeModule.config()</code> from <code>@angular/common/upgrade</code> plus <code>.factory(\'$location\', downgradeInjectable($locationShim))</code> replaces AngularJS\'s <code>$location</code> with one backed by Angular. <b>Why:</b> one location service owns the URL and history, so navigations from either side go through the same code.'
     ],
 
-    gotcha: '<code>setUpLocationSync</code> takes the <code>UpgradeModule</code> instance, so it only works with the <code>UpgradeModule</code> bootstrap. With <code>downgradeModule</code> there is no such instance, and you sync the routers yourself (or use the unified <code>$locationShim</code>).',
+    gotcha: '<code>setUpLocationSync</code> takes the <code>UpgradeModule</code> instance, so it only works with the <code>UpgradeModule</code> bootstrap. With <code>downgradeModule</code> there is no such instance, so you sync the routers yourself. <code>$locationShim</code> does not help there, because it needs <code>UpgradeModule</code> too.',
 
     quiz: [
       { q: 'An AngularJS link changes the URL to an Angular route, but the Angular page never appears. What is missing?', options: ['A <code>\'**\'</code> route in Angular', '<code>setUpLocationSync()</code>, so the Angular Router hears about URL changes AngularJS makes', '<code>html5Mode(false)</code>', 'zone.js'], answer: 1, why: '<code>pushState</code> fires no event, so the Angular Router does not know the URL changed unless something tells it. <code>setUpLocationSync()</code> forwards AngularJS location changes to it.' },

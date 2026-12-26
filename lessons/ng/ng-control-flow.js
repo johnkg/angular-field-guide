@@ -72,7 +72,7 @@ ng generate @angular/core:control-flow` }
     ],
 
     tips: [
-      'Track a unique, stable id: <code>track u.id</code>. <b>Why:</b> rows keep their DOM and component state when the list is reordered, filtered or reloaded, so nothing flickers or loses focus.',
+      'Track a unique, stable id: <code>track u.id</code>. <b>Why:</b> rows keep their DOM and component state when the list is reordered, filtered or reloaded, so typed text and open panels stay with their item.',
       'Use <code>@empty</code> instead of a separate "no results" <code>@if</code>. <b>Why:</b> it sits next to the loop it belongs to, so the empty state cannot drift out of sync with the list.',
       'Name a value once with <code>@if (user(); as u)</code>. <b>Why:</b> the block reads <code>u</code> instead of calling <code>user()</code> again on every line, and TypeScript knows it is not null there.',
       '<code>@switch</code> compares with <code>===</code> and has no fallthrough. <b>Why:</b> there is no <code>break</code> to forget, and <code>\'1\'</code> will not match the number <code>1</code>.'
@@ -82,7 +82,7 @@ ng generate @angular/core:control-flow` }
 
     quiz: [
       { q: 'You prepend one user to a 50-row list tracked by $index. How many rows get new data?', options: ['1', '0', 'All 50, plus one new row at the end', 'Only the first and last'], answer: 2, why: 'Tracking by position means every index now points at a different user. All 50 rows are rebound and a 51st row is created at the bottom.' },
-      { q: 'The list reloads from the server with new objects but the same ids. Which track keeps every row?', options: ['track u.id', 'track u', 'track $index + 1', 'No track at all'], answer: 0, why: 'Ids did not change, so every key matches and rows are kept. track u compares object references, which are all new. And @for will not compile without a track expression.' },
+      { q: 'The list reloads from the server with new objects but the same ids. Which track keeps every row?', options: ['track u.id', 'track u', 'track u.id + u.loadedAt', 'No track at all'], answer: 0, why: 'Ids did not change, so every key matches and rows are kept. track u compares object references, which are all new, and a load time in the key changes on every reload. And @for will not compile without a track expression.' },
       { q: 'How does @switch pick which block to render?', options: ['Renders every case that matches', 'Falls through until it finds a break', 'Compares with == so "1" matches 1', 'Renders the one case equal to the value with ===, else @default'], answer: 3, why: '@switch has no fallthrough and no break. It compares with strict equality (===) and renders one matching case, or @default when none match.' }
     ]
   });

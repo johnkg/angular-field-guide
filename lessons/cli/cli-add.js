@@ -74,12 +74,12 @@ AFG.lesson({
 
   commands: [
     { cmd: 'ng add @angular/ssr', why: 'Adds server-side rendering and prerendering to an existing app: server files, config and dependencies.' },
-    { cmd: 'ng add @angular/material', why: 'Installs Angular Material and its CDK, then asks a few setup questions (such as the theme) and applies your answers.' },
+    { cmd: 'ng add @angular/material', why: 'Installs Angular Material and its CDK, then asks which colour theme to use and applies your answer.' },
     { cmd: 'ng add @angular/pwa', why: 'Adds a service worker config, a web manifest and icons, so the app can install and work offline.' },
     { cmd: 'ng add tailwindcss', why: 'Installs Tailwind and its PostCSS plugin and wires them up; no config to copy from a blog post.' },
     { cmd: 'ng add @angular/localize', why: 'Sets up the polyfill and types for <code>$localize</code>, which <code>i18n</code> attributes need at runtime.' },
     { cmd: 'ng add @angular/ssr --skip-confirmation', why: 'Skips the "install and execute?" question. Use it in scripts; otherwise read the prompt, since it runs the package\'s code.' },
-    { cmd: 'ng add @angular/material --defaults', why: 'Takes the default answer for every setup question, so it never stops to ask.' }
+    { cmd: 'ng add @angular/material --defaults --skip-confirmation', why: '<code>--defaults</code> answers the setup questions and <code>--skip-confirmation</code> answers the install question, so it never stops to ask.' }
   ],
 
   tips: [
@@ -93,6 +93,6 @@ AFG.lesson({
   quiz: [
     { q: 'What does ng add do that npm install does not?', options: ['Downloads the package faster', 'Runs the package\'s setup schematic to configure your project', 'Installs the package globally', 'Removes unused packages'], answer: 1, why: 'npm install only downloads the package. ng add installs it and then runs its ng-add schematic, which edits config and source files.' },
     { q: 'Which command adds server-side rendering to an existing app?', options: ['ng add @angular/ssr', 'ng build --ssr', 'ng generate server', 'ng serve --ssr'], answer: 0, why: 'ng add @angular/ssr installs the package and creates server.ts, main.server.ts and the server config and routes.' },
-    { q: 'You run ng add in a script and it stops at "Would you like to proceed?". Which flag avoids that?', options: ['--force', '--dry-run', '--skip-confirmation', '--verbose'], answer: 2, why: '--skip-confirmation answers the install-and-execute prompt; --defaults also skips the schematic\'s own questions where they have defaults.' }
+    { q: 'You run ng add in a CI script and it fails because it cannot ask for confirmation. Which flag avoids that?', options: ['--force', '--dry-run', '--skip-confirmation', '--verbose'], answer: 2, why: '--skip-confirmation answers the install-and-execute prompt; --defaults also skips the schematic\'s own questions where they have defaults.' }
   ]
 });

@@ -27,7 +27,7 @@
           nodes: [card, hdr, h2({ s: 'focus', badge: 'matched [card-title]' }), sec, slotD, ftr, slotA, chart({ d: 1, s: 'hide', badge: 'waiting' }), btn({ d: 1, s: 'hide', badge: 'waiting' })] },
         { caption: 'The button matches <code>[card-actions]</code> and goes to the footer. <code>&lt;app-chart&gt;</code> matches no selector, so the slot without <code>select</code> takes it.', meters: M(3, 1),
           nodes: [card, hdr, h2(), sec, chart({ s: 'focus', badge: 'default slot' }), ftr, btn({ s: 'focus', badge: 'matched [card-actions]' })] },
-        { caption: 'The card wraps its body slot in <code>@if (expanded())</code> and the user collapses it. The chart disappears from view, but the parent still created it: it is not destroyed and its constructor already ran.', meters: M(3, 1, 'warn'),
+        { caption: 'The card wraps its body slot in <code>@if (expanded())</code> and the user collapses it. The chart disappears from view, but the parent still created it: it is not destroyed and its constructor already ran.', meters: M(2, 1, 'warn'),
           nodes: [card, hdr, h2(), sec, chart({ s: 'hide', badge: 'still alive', note: 'Projected content lives as long as the parent, not the slot. Use ng-template to create it lazily.' }), ftr, btn()] }
       ]
     },
@@ -94,8 +94,8 @@ export class Expander {
 
     tips: [
       'Select on attributes like <code>[card-title]</code> rather than tag names. <b>Why:</b> the parent can then use any element (<code>h2</code>, <code>h3</code>, a component) for the title, and the card does not care.',
-      '<code>select</code> only sees static attributes and classes. <b>Why:</b> Angular matches slots when it compiles the parent\'s template, so <code>[class.title]="x"</code> or a bound attribute never matches and the node lands in the default slot.',
-      'Use <code>ngProjectAs="[card-title]"</code> when the node you pass is wrapped in an <code>&lt;ng-container&gt;</code>. <b>Why:</b> the container has no attributes of its own, so without it the content falls into the default slot.',
+      'Write the attribute or class you select on as plain text in the template. <b>Why:</b> Angular picks the slot once, when the card is created, and never checks again. A class added with <code>[class.title]="x"</code> is not seen, so the node lands in the default slot.',
+      'Use <code>ngProjectAs="[card-title]"</code> when the node you pass is wrapped in an <code>&lt;ng-container&gt;</code>. <b>Why:</b> Angular only looks at the direct children of <code>&lt;app-card&gt;</code>, so it checks the container, not the <code>h2</code> inside it, and the content falls into the default slot.',
       'Always add one <code>&lt;ng-content /&gt;</code> without <code>select</code> unless you mean to drop extras. <b>Why:</b> parent nodes that match no slot are not rendered at all, with no warning.',
       'Never wrap <code>&lt;ng-content&gt;</code> in <code>@if</code>, <code>@for</code> or <code>@switch</code>; pass an <code>&lt;ng-template&gt;</code> instead. <b>Why:</b> projected content is created by the parent whether or not the slot is shown, so a hidden chart still runs its constructor, subscriptions and HTTP calls.'
     ],

@@ -31,7 +31,7 @@
         { caption: '<code>[src]</code> is property binding: it writes the DOM property <code>img.src</code> with a real value, not a string attribute.',
           nodes: nodes({ n: Object.assign({ val: 'Bo' }, DIM), h: Object.assign({ val: 'Bo' }, DIM), p: { s: 'hot', val: 'bo.png' }, img: { s: 'ok', val: 'bo.png' }, s: DIM, b: DIM, q: Object.assign({ val: "''" }, DIM), i: Object.assign({ val: "''" }, DIM) }),
           edges: edges({ nh: DIM, pi: { s: 'pulse' }, bs: DIM, qi: DIM }) },
-        { caption: 'A click runs <code>(click)="save()"</code>: event binding is the only arrow that starts in the page. <code>$event</code> carries the DOM event if you need it.',
+        { caption: 'A click runs <code>(click)="save()"</code>: event binding is the only one-way arrow that starts in the page. <code>$event</code> carries the DOM event if you need it.',
           meters: [{ label: 'save() calls', value: 1, tone: 'good' }],
           nodes: nodes({ n: Object.assign({ val: 'Bo' }, DIM), h: Object.assign({ val: 'Bo' }, DIM), p: Object.assign({ val: 'bo.png' }, DIM), img: Object.assign({ val: 'bo.png' }, DIM), s: { s: 'ok' }, b: { s: 'hot' }, q: Object.assign({ val: "''" }, DIM), i: Object.assign({ val: "''" }, DIM) }),
           edges: edges({ nh: DIM, pi: DIM, bs: { s: 'pulse' }, qi: DIM }) },
@@ -70,7 +70,7 @@ export class Profile {
       { label: 'Class, style, attr', lang: 'html', src: `<!-- one class / one style / an attribute with no DOM property -->
 <li [class.active]="isActive()">…</li>
 <div [style.width.px]="width()">…</div>
-<td [attr.colspan]="span()">…</td>
+<li [attr.data-id]="id()">…</li>
 
 <!-- the long form of [(ngModel)] -->
 <input [ngModel]="q()" (ngModelChange)="q.set($event)">` }
@@ -78,7 +78,7 @@ export class Profile {
 
     tips: [
       'Read the brackets as arrows: <code>[x]</code> means "into x", <code>(x)</code> means "out of x". <b>Why:</b> you can tell from the template alone which side owns a value, without opening the class.',
-      'Use <code>[class.active]</code> and <code>[style.width.px]</code> for a single class or style. <b>Why:</b> each one is its own small binding, so Angular touches only that class instead of rewriting the whole <code>class</code> attribute.',
+      'Use <code>[class.active]</code> and <code>[style.width.px]</code> for a single class or style. <b>Why:</b> the class name and its condition sit together in the template, with no string or object to build in the component.',
       'Use <code>[attr.name]</code> when an HTML attribute has no matching DOM property. <b>Why:</b> a plain <code>[name]</code> binding targets properties, so binding something that only exists as an attribute fails at compile time.',
       'Call the method in event bindings: <code>(click)="save()"</code>, not <code>(click)="save"</code>. <b>Why:</b> without the parentheses nothing runs when the user clicks; the compiler flags this as NG8111.'
     ],
@@ -86,7 +86,7 @@ export class Profile {
     gotcha: 'It is "banana in a box": <code>[(ngModel)]</code>, square outside and round inside. <code>([ngModel])</code> compiles to an event binding, so typing never reaches your value. <b>Why:</b> the outer brackets decide the direction, and round outer brackets mean "event only". The compiler warns with NG8101.',
 
     quiz: [
-      { q: 'Which binding sends data from the page back to the component class?', options: ['{{ value }}', '[value]="v"', '[attr.value]="v"', '(input)="onInput($event)"'], answer: 3, why: 'Round brackets are event bindings, the only syntax that starts in the DOM. The other three all push class values into the page.' },
+      { q: 'Which binding sends data from the page back to the component class?', options: ['{{ value }}', '[value]="v"', '[attr.value]="v"', '(input)="onInput($event)"'], answer: 3, why: 'Round brackets are event bindings, which start in the DOM. (<code>[( )]</code> does too, because it contains one.) The other three all push class values into the page.' },
       { q: 'q is a signal. What is &lt;input [(ngModel)]="q"> short for?', options: ['&lt;input [ngModel]="q()" (ngModelChange)="q.set($event)">', '&lt;input [value]="q()">', '&lt;input (ngModel)="q">', '&lt;input ng-model="q">'], answer: 0, why: 'Two-way binding is a property binding plus a matching ...Change event. Passing the signal itself lets Angular call set() for you.' },
       { q: 'A template has {{ name }} where name = signal(\'Ana\'). What happens?', options: ['It shows Ana', 'The compiler warns: call the signal with name() to read it', 'It throws at runtime', 'It shows an empty string'], answer: 1, why: 'Signals are read by calling them. Interpolating the signal object shows the signal, not its value, and the extended diagnostic NG8109 catches it.' }
     ]

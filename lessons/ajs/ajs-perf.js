@@ -10,9 +10,9 @@
     { k: 'r3', label: 'GET /prefs', start: 300, end: 418, kind: 'net' }
   ];
   const defDig = [
-    { k: 'd1', label: 'digest 1', start: 418, end: 478, kind: 'render' },
-    { k: 'd2', label: 'digest 2', start: 478, end: 538, kind: 'render' },
-    { k: 'd3', label: 'digest 3', start: 538, end: 598, kind: 'render' }
+    { k: 'd1', label: 'digest 1', start: 410, end: 470, kind: 'render' },
+    { k: 'd2', label: 'digest 2', start: 470, end: 530, kind: 'render' },
+    { k: 'd3', label: 'digest 3', start: 530, end: 590, kind: 'render' }
   ];
   const tunComp = { k: 'c', label: 'compile + link', start: 0, end: 220, kind: 'js', note: 'lean' };
   const tunNet = [
@@ -42,7 +42,7 @@
         { label: 'Defaults', type: 'timeline', steps: [
           { total: T, cursor: 300, meters: M(0, '…'), bars: [defComp] },
           { cursor: 418, bars: [defComp].concat(defNet) },
-          { cursor: 598, meters: M(3, '598 ms', 'bad', 'warn'), bars: [defComp].concat(defNet, defDig) },
+          { cursor: 590, meters: M(3, '590 ms', 'bad', 'warn'), bars: [defComp].concat(defNet, defDig) },
           { cursor: 900, bars: [defComp].concat(defNet, defDig, [{ k: 'x', label: 'minified build', start: 600, end: 900, kind: 'bad', note: 'unpr in prod' }]) }
         ] },
         { label: 'Tuned', type: 'timeline', steps: [
@@ -61,7 +61,8 @@
     // (Batarang and Protractor need it; angular.reloadWithDebugInfo() brings it back)
     $compileProvider.debugInfoEnabled(false);
 
-    // only if no directive (yours or third-party) uses restrict 'C' or 'M'
+    // only if no directive (yours or third-party) uses restrict 'C' or 'M',
+    // and no element uses class="ng-cloak" (use the ng-cloak attribute)
     $compileProvider.commentDirectivesEnabled(false);
     $compileProvider.cssClassDirectivesEnabled(false);
 
@@ -80,13 +81,13 @@ ng build
 
 # zoneless (the default since v21) schedules one change detection
 # for many signal writes, so there is no useApplyAsync to turn on.
-# DI is resolved at compile time and inject() needs no annotations,
-# so there is no strict-di mode either.` }
+# The compiler records what each class needs at build time and
+# inject() takes the token itself, so there is no strict-di mode either.` }
     ],
 
     tips: [
       'Turn off debug info in production only, and keep <code>angular.reloadWithDebugInfo()</code> in mind for support calls. <b>Why:</b> without it <code>angular.element(el).scope()</code> returns <code>undefined</code>, so Batarang and console debugging stop working until you reload with debug info.',
-      'Before turning off comment and class directives, search your code and your third-party modules for <code>restrict</code> values containing <code>C</code> or <code>M</code>. <b>Why:</b> those directives silently stop compiling, so a widget simply does not appear and nothing is logged.',
+      'Before turning off comment and class directives, search your code and your third-party modules for <code>restrict</code> values containing <code>C</code> or <code>M</code>. <b>Why:</b> those directives silently stop compiling, so a widget simply does not appear and nothing is logged. Built-in ones count too: an element with <code>class="ng-cloak"</code> stays hidden for good, so use the <code>ng-cloak</code> attribute.',
       'Turn on <code>$httpProvider.useApplyAsync(true)</code> in apps that fire many requests at start-up or on route change. <b>Why:</b> each response otherwise runs a digest that checks every watcher; 20 responses in a burst cost 20 full digests instead of a few.',
       'Add <code>ng-strict-di</code> to the dev and test builds, not just production. <b>Why:</b> a minifier renames <code>$http</code> to <code>e</code>; strict mode refuses un-annotated functions on your machine, before the build ships and breaks with <code>Unknown provider: eProvider</code>.'
     ],

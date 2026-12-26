@@ -108,7 +108,7 @@ provideHttpClient(withInterceptors([authInterceptor, loggingInterceptor]));` }
 
     tips: [
       'Use <code>canMatch</code> on lazy routes that a user may not open. <b>Why:</b> it runs before the route is matched, so a rejected user never downloads the chunk; with <code>loadChildren</code> the child routes are loaded during matching, before <code>canActivate</code> runs.',
-      'Redirect by returning a <code>UrlTree</code> or <code>RedirectCommand</code>, not by calling <code>router.navigate()</code> and returning <code>false</code>. <b>Why:</b> the router treats a returned redirect as part of the same navigation, so two navigations do not race each other.',
+      'Redirect by returning a <code>UrlTree</code> or <code>RedirectCommand</code>, not by calling <code>router.navigate()</code> and returning <code>false</code>. <b>Why:</b> the router then cancels this navigation and starts the redirect itself, in the right order, so two navigations do not race each other.',
       'A guard that returns an Observable must emit. <b>Why:</b> the router takes the first value; an Observable that completes empty throws <code>EmptyError</code> and the navigation fails. Add <code>defaultIfEmpty(false)</code> if it might.',
       'Treat guards as UX, not security. <b>Why:</b> anyone can change JavaScript in their own browser; the server must still refuse requests the user is not allowed to make.',
       'Use an <code>HttpContextToken</code> to switch an interceptor off for one request, for example the login call. <b>Why:</b> the interceptor reads a flag from the request, instead of matching URLs that break when an endpoint is renamed.'
@@ -119,7 +119,7 @@ provideHttpClient(withInterceptors([authInterceptor, loggingInterceptor]));` }
     quiz: [
       { q: 'A signed-out user opens a lazy <code>loadChildren</code> route. Which guard stops the chunk from downloading?', options: ['canActivate', 'canDeactivate', 'canActivateChild', 'canMatch'], answer: 3, why: 'canMatch runs before the route matches, so the lazy children are never loaded. canActivate runs after matching, when loadChildren has already fetched the child routes.' },
       { q: 'withInterceptors([auth, logging]). In what order do they see the request and the response?', options: ['Request: auth then logging. Response: logging then auth', 'Both in list order', 'Response first, then request', 'Random, depending on DI'], answer: 0, why: 'Each interceptor calls next() to pass the request on, so the first in the list sees the request first and the response last.' },
-      { q: 'How should a guard send an unauthorised user to /login?', options: ['Call router.navigate() and return false', 'Throw an error', 'Return a RedirectCommand (or UrlTree) for /login', 'Return undefined'], answer: 2, why: 'A returned UrlTree or RedirectCommand redirects as part of the current navigation. Navigating manually and returning false starts a second navigation.' }
+      { q: 'How should a guard send an unauthorised user to /login?', options: ['Call router.navigate() and return false', 'Throw an error', 'Return a RedirectCommand (or UrlTree) for /login', 'Return undefined'], answer: 2, why: 'A returned UrlTree or RedirectCommand lets the router cancel this navigation and start the redirect itself. If you navigate by hand and return false, the two are not linked and can race.' }
     ]
   });
 })();

@@ -105,9 +105,10 @@ city = linkedSignal<string[], string>({
     cities.find(c => c === previous?.value) ?? cities[0]
 });` },
       { label: 'effect cleanup', lang: 'ts', src: `effect((onCleanup) => {
-  const id = setInterval(() => this.poll(this.userId()), 5000);
+  const userId = this.userId();   // read here, not in the timer, so the effect tracks it
+  const timer = setInterval(() => this.poll(userId), 5000);
   // runs before the next run and when the component is destroyed
-  onCleanup(() => clearInterval(id));
+  onCleanup(() => clearInterval(timer));
 });` }
     ],
 

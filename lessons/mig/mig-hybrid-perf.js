@@ -23,14 +23,14 @@
   AFG.lesson({
     id: 'mig-hybrid-perf',
     lead: 'In an <code>UpgradeModule</code> hybrid, every zone turn costs an Angular tick <i>and</i> a full AngularJS <code>$digest</code>, and every digest checks each downgraded component. Tuning means cutting the number of zone turns (<code>runOutsideAngular</code>, batching) and the work per digest (<code>propagateDigest: false</code>); <code>downgradeModule</code> removes the bridge digest altogether.',
-    why: 'A hybrid app is two frameworks checking the same page. A 60 Hz mouse listener or a chatty socket that was harmless in either framework alone now runs both change detectors dozens of times a second, and the page janks while the profiler shows nothing but <code>$digest</code>. Each fix here removes whole digests, not microseconds.',
+    why: 'A hybrid app is two frameworks checking the same page. A 60 Hz mouse listener or a chatty socket that was harmless in either framework alone now runs both change detectors dozens of times a second, and the page janks while the profiler shows nothing but <code>$digest</code>. Most fixes here remove whole digests, not microseconds.',
 
     visual: {
       captions: [
         'Illustrative numbers: one second of dragging over an Angular chart while a price socket sends 20 messages. All 80 events are zone turns, so each one runs a tick, a whole-app <code>$digest</code> and 10 widget checks.',
         'Mouse moves run outside the zone and re-enter with <code>ngZone.run()</code> only when the hovered point changes, about 6 times a second.',
         'Socket messages are buffered outside the zone and applied in one <code>ngZone.run()</code> every 250 ms: 4 zone turns instead of 20.',
-        '<code>propagateDigest: false</code> on the 10 list widgets: they are checked when an input changes, not on every digest.',
+        '<code>propagateDigest: false</code> on the 10 list widgets: they are checked when an input changes or Angular itself needs to, not on every digest.',
         'The same app on <code>downgradeModule</code>: Angular zone turns no longer digest AngularJS. Only the 4 socket batches that AngularJS shows call <code>$apply()</code> themselves.'
       ],
       lanes: [
@@ -127,7 +127,7 @@ angular.module('app').directive('priceRow',
       'Measure before tuning: record a Chrome Performance profile while dragging or typing and count the repeated <code>$digest</code> calls per interaction. <b>Why:</b> the fixes cost code clarity; spend them where the digests actually are.',
       'Use <code>runOutsideAngular()</code> for high-frequency sources (mousemove, scroll, sockets, polling) and re-enter with <code>ngZone.run()</code> only when something visible changed. <b>Why:</b> in an <code>UpgradeModule</code> app each zone turn digests the whole AngularJS app, so 60 events a second means 60 digests.',
       'Setting a signal outside the zone is not a way around the bridge. <b>Why:</b> in v22 the zone app\'s scheduler then queues one tick per frame and runs it inside <code>NgZone</code> (v22 source), so AngularJS still gets a digest; it is coalesced, not skipped.',
-      'Use <code>propagateDigest: false</code> only for components whose inputs are immutable values. <b>Why:</b> the component is then checked only when an input reference changes; a parent that mutates an object in place leaves it stale.',
+      'Use <code>propagateDigest: false</code> only for components whose inputs are immutable values. <b>Why:</b> AngularJS digests then stop checking it, so an OnPush component waits for a new input reference or a signal; a parent that mutates an object in place leaves it stale.',
       'Debouncing on the AngularJS side (<code>ng-model-options</code> <code>debounce</code>, <code>$applyAsync</code>, <code>useApplyAsync</code>) pays off under <code>downgradeModule</code>. <b>Why:</b> under <code>UpgradeModule</code> AngularJS runs inside the zone, so the keystroke itself is a zone turn and the bridge digests whether or not the model updated.',
       'If most events are Angular-only and the two sides share little state, switch to <code>downgradeModule</code>. <b>Why:</b> Angular zone turns then never digest AngularJS; you call <code>$apply()</code> only for the few changes AngularJS must show.'
     ],

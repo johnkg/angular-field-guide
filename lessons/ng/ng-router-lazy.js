@@ -81,15 +81,15 @@ export class App {}` }
       'Export the routed component as <code>default</code> and the loader becomes <code>() => import(\'./reports/reports\')</code>. <b>Why:</b> less code per route, and renaming the class cannot break the route.',
       'Add <code>withPreloading(PreloadAllModules)</code> once the app has a few lazy routes. <b>Why:</b> the first page stays small, and the other chunks download quietly afterwards, so later clicks do not wait.',
       'Use <code>withComponentInputBinding()</code> to receive route params as inputs (<code>id = input()</code>). <b>Why:</b> the component no longer has to inject <code>ActivatedRoute</code> and subscribe to its params.',
-      'Check the "Lazy chunk files" section of the <code>ng build</code> output. <b>Why:</b> if a route you meant to be lazy is not listed there, it is in the initial bundle and every user pays for it.'
+      'Check the "Lazy chunk files" section of the <code>ng build</code> output. <b>Why:</b> if a route you meant to be lazy is missing there, or its chunk is suspiciously tiny, its code is in the initial bundle and every user pays for it.'
     ],
 
-    gotcha: 'One ordinary <code>import { Reports } from \'./reports/reports\'</code> in an eager file, even for a constant or a helper, pulls the whole component into <code>main.js</code>, and the lazy chunk disappears. <b>Why:</b> the bundler follows static imports, so code reachable from the start can never be split off. Type-only imports are erased and are safe.',
+    gotcha: 'One ordinary <code>import Reports from \'./reports/reports\'</code> in an eager file, or importing just a constant or a helper from it, pulls the whole component into the initial bundle. The lazy chunk disappears or shrinks to almost nothing. <b>Why:</b> the bundler follows static imports, so code reachable from the start can never be split off. Type-only imports are erased and are safe.',
 
     quiz: [
       { q: 'Without preloading, when does the browser download reports.js?', options: ['During ng build', 'When the app starts', 'The first time the user navigates to /reports', 'Every time the user navigates to /reports'], answer: 2, why: 'The router calls the loader on the first navigation to that route. After that the chunk is loaded and is not downloaded again.' },
       { q: 'reports.ts has export default class Reports. Which route works?', options: ['{ path: \'reports\', component: import(\'./reports/reports\') }', '{ path: \'reports\', loadComponent: () => import(\'./reports/reports\') }', '{ path: \'reports\', loadChildren: Reports }', '{ path: \'reports\', templateUrl: \'reports.html\' }'], answer: 1, why: 'loadComponent takes a function returning the import() promise. With a default export, no .then(m => m.Reports) is needed.' },
-      { q: 'A lazy route stopped showing up under "Lazy chunk files". What is the most likely cause?', options: ['The route path has a typo', 'The component uses signals', 'Preloading is turned on', 'An eager file imports the component directly'], answer: 3, why: 'A static import makes the component part of the initial bundle, so there is nothing left to split off. Preloading changes when chunks download, not whether they exist.' }
+      { q: 'The code of a lazy route is no longer under "Lazy chunk files". What is the most likely cause?', options: ['The route path has a typo', 'The component uses signals', 'Preloading is turned on', 'An eager file imports the component directly'], answer: 3, why: 'A static import makes the component part of the initial bundle, so there is nothing left to split off. Preloading changes when chunks download, not whether they exist.' }
     ]
   });
 })();

@@ -25,7 +25,7 @@
         'Sample timings. The user types "lamp", one key every 110 ms. Left: the resource reads <code>query()</code>. Right: it reads <code>debounced(query, 300).value()</code>.',
         'Left: every key changes the URL, so four requests start and three are aborted half-way. Right: each key restarts the 300 ms timer; <code>status()</code> is <code>loading</code> and <code>value()</code> still holds <code>\'\'</code>.',
         'The typing stopped at 330 ms, so the timer ends at 630 ms. <code>value()</code> becomes <code>\'lamp\'</code>, status <code>resolved</code>, and exactly one request goes out.',
-        'The user clears the box. A custom wait function returns <code>undefined</code> for an empty query, so <code>debounced</code> applies it at once and the results disappear without a 300 ms lag.'
+        'The user clears the box. This needs a custom wait function instead of plain <code>300</code>: it returns <code>undefined</code> for an empty query, so <code>debounced</code> applies it at once and the results disappear without a 300 ms lag.'
       ],
       lanes: [
         { label: 'query() → httpResource', type: 'timeline', steps: [
@@ -46,7 +46,7 @@
     code: [
       { label: 'AngularJS 1.x', lang: 'html', src: `<!-- ng-model-options delays updating the model, so the watcher fires once -->
 <input ng-model="vm.query"
-       ng-model-options="{ debounce: { default: 300, blur: 0 } }"
+       ng-model-options="{ updateOn: 'default blur', debounce: { default: 300, blur: 0 } }"
        ng-change="vm.search()">` },
       { label: 'Angular v22', lang: 'ts', src: `import { Component, debounced, signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';

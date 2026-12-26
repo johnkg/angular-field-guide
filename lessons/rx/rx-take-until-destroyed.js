@@ -1,6 +1,5 @@
 /* Timing model: the route id arrives at 10. switchMap starts poll(id), a timer that fetches every 20 ticks (25, 45, 65, 85).
-   The component is destroyed at 50. Struck-out marbles were never produced, because their subscription had ended.
-   The engine has no subscribe/unsubscribe markers, so "destroyed at 50" is told by the captions and the complete bars. */
+   The component is destroyed at 50. Struck-out marbles were never produced, because their subscription had ended. */
 (function () {
   const P = (n, tone) => [{ label: 'polls running', value: n, tone }];
 
@@ -21,7 +20,7 @@
       lanes: [
         { label: 'takeUntilDestroyed() first', type: 'marbles', steps: [
           { t: 0, meters: P(0), streams: [
-            { label: 'id$', op: 'route.paramMap', items: [{ t: 10, v: 7 }] },
+            { label: 'id$', op: 'route.paramMap', items: [{ t: 10, v: 7 }, { t: 50, k: 'u' }] },
             { label: 'until', op: 'takeUntilDestroyed()', items: [{ t: 10, v: 7 }, { t: 50, k: 'c' }] },
             { label: 'poll', op: 'switchMap(id => poll(id))', items: [{ t: 25, v: 1 }, { t: 45, v: 2 }, { t: 65, v: 3 }, { t: 85, v: 4 }] }
           ] },
@@ -32,8 +31,8 @@
         ] },
         { label: 'takeUntilDestroyed() last', type: 'marbles', steps: [
           { t: 0, meters: P(0), streams: [
-            { label: 'id$', op: 'route.paramMap', items: [{ t: 10, v: 7 }] },
-            { label: 'poll', op: 'switchMap(id => poll(id))', items: [{ t: 25, v: 1 }, { t: 45, v: 2 }, { t: 65, v: 3, k: 'x' }, { t: 85, v: 4, k: 'x' }] },
+            { label: 'id$', op: 'route.paramMap', items: [{ t: 10, v: 7 }, { t: 50, k: 'u' }] },
+            { label: 'poll', op: 'switchMap(id => poll(id))', items: [{ t: 25, v: 1 }, { t: 45, v: 2 }, { t: 65, v: 3, k: 'x' }, { t: 85, v: 4, k: 'x' }, { t: 50, k: 'u' }] },
             { label: 'until', op: 'takeUntilDestroyed()', items: [{ t: 25, v: 1 }, { t: 45, v: 2 }, { t: 50, k: 'c' }] }
           ] },
           { t: 46, meters: P(1) },
@@ -64,7 +63,7 @@ export class Orders implements OnDestroy {
     this.route.paramMap.pipe(
       switchMap(p => this.api.poll(p.get('id')!)),
       takeUntil(this.destroy$)              // must also be last
-    ).subscribe(o => this.orders.set(o));
+    ).subscribe(o => this.orders = o);
   }
 
   ngOnDestroy() {
@@ -115,7 +114,7 @@ export class Orders implements OnInit {
     ],
 
     tips: [
-      'Put <code>takeUntilDestroyed()</code> last in the pipe. <b>Why:</b> it unsubscribes from everything above it; operators below it (<code>switchMap</code>, <code>mergeMap</code>, <code>retry</code>, <code>repeat</code>) can start new subscriptions that it never sees.',
+      'Put <code>takeUntilDestroyed()</code> last in the pipe. <b>Why:</b> it unsubscribes from everything above it; operators below it that open inner streams (<code>switchMap</code>, <code>mergeMap</code>, <code>concatMap</code>) can keep those running after the component is gone.',
       'Call it with no argument only in an injection context: a field initializer or the constructor. In <code>ngOnInit</code>, event handlers or <code>setTimeout</code>, pass an injected <code>DestroyRef</code>. <b>Why:</b> without one, it has no way to find out which component it belongs to, so Angular throws an error.',
       'In a service, it ends when <b>that injector</b> is destroyed. <b>Why:</b> a <code>providedIn: \'root\'</code> service lives as long as the app, so its streams effectively never end; a service provided in a component ends with that component.',
       'It <b>completes</b> the stream; it does not error. <b>Why:</b> your <code>complete</code> callback and <code>finalize()</code> run on destroy, which is the right place to hide a spinner or close a connection.',

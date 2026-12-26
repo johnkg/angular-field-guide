@@ -10,12 +10,12 @@
   const lReq = B('lr', 'log ↓', 40, 70, 'js', 'request');
 
   const okBars = [aReq, lReq, B('net', 'GET /orders', 70, 500, 'net', '200')];
-  const okBack = okBars.concat([B('lres', 'log ↑', 500, 530, 'hydrate', 'response'), B('ares', 'auth ↑', 530, 560, 'hydrate', 'response')]);
+  const okBack = okBars.concat([B('lres', 'log ↑', 500, 530, 'hydrate', 'response')]); // auth has no response hook
   const ok = [
     { total: 1000, cursor: 70, meters: M(2, 1, '—'), bars: [aReq, lReq] },
     { cursor: 300, bars: okBars },
-    { cursor: 560, meters: M(4, 1, '—'), bars: okBack },
-    { cursor: 600, meters: M(4, 1, 'orders', 'good'), bars: okBack.concat([B('then', '.then()', 560, 600, 'render', 'digest')]) },
+    { cursor: 530, meters: M(3, 1, '—'), bars: okBack },
+    { cursor: 570, meters: M(3, 1, 'orders', 'good'), bars: okBack.concat([B('then', '.then()', 530, 570, 'render', 'digest')]) },
     {}
   ];
 
@@ -26,8 +26,8 @@
     { total: 1000, cursor: 70, meters: M(2, 1, '—'), bars: [aReq, lReq] },
     { cursor: 300, bars: errBars },
     { cursor: 340, meters: M(4, 1, '—'), bars: errBack },
-    { cursor: 760, meters: M(10, 3, '—'), bars: retry },
-    { cursor: 800, meters: M(12, 3, 'orders', 'good'), bars: retry.concat([B('then', '.then()', 760, 800, 'render', 'orders')]) }
+    { cursor: 760, meters: M(9, 3, '—'), bars: retry },
+    { cursor: 800, meters: M(10, 3, 'orders', 'good'), bars: retry.concat([B('then', '.then()', 760, 800, 'render', 'orders')]) }
   ];
 
   AFG.lesson({
@@ -39,7 +39,7 @@
       captions: [
         'Both calls go out through <code>auth</code> then <code>log</code> (the array order), so the token is set before the log records the request.',
         'The left request succeeds with 200, while the right one comes back 401 because the token has expired.',
-        'On the way back the order flips to <code>log</code> then <code>auth</code>, and on the right it is <code>responseError</code> that runs, so <code>auth</code> can catch the 401 before the caller sees it.',
+        'On the way back the order flips to <code>log</code> then <code>auth</code>. On the left <code>auth</code> has no <code>response</code> hook, so only <code>log</code> runs; on the right both <code>responseError</code> hooks run, so <code>auth</code> can catch the 401 before the caller sees it.',
         'The right <code>auth</code> refreshes the token and re-sends the original config through <code>$http</code>, which walks the interceptors again, while the left caller\'s <code>.then</code> has already updated the view.',
         'The right caller\'s <code>.then</code> finally receives the retried orders: it never saw the 401, only a slower answer.'
       ],

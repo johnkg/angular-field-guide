@@ -1,9 +1,9 @@
 (function () {
-  /* Mixed DOM trees. Every row is badged with the framework that owns it; Angular-owned rows get the violet border.
+  /* Mixed DOM trees. Every row is badged with the framework that owns it, and `owner` colours its left edge.
      The host element belongs to the framework whose template created it; the view inside belongs to the other one. */
   const row = (k, d, label, owner, o) => {
     o = o || {};
-    return { k, d, label, owner, note: o.note || '', s: o.s || (owner === 'ng' ? 'onpush' : ''), badge: o.badge || (owner === 'ng' ? 'Angular' : 'AngularJS') };
+    return { k, d, label, owner, note: o.note || '', s: o.s || '', badge: o.badge || (owner === 'ng' ? 'Angular' : 'AngularJS') };
   };
   const step = (rows) => ({
     meters: [
@@ -41,7 +41,7 @@
 
     visual: {
       captions: [
-        'Two mixed trees. Left: an AngularJS page about to host an Angular component. Right: an Angular page that needs an old AngularJS component. Violet rows belong to Angular.',
+        'Two mixed trees. Left: an AngularJS page about to host an Angular component. Right: an Angular page that needs an old AngularJS component. The left edge of each row shows which framework owns it.',
         'Wrapped. The host tag belongs to the framework whose template wrote it; the view inside belongs to the other framework, which also runs its change detection.',
         'Bindings. In an AngularJS template, a downgraded component still takes Angular syntax: <code>[user]</code> and <code>(selected)</code>. An upgraded component\'s <code>\'&lt;\'</code> and <code>\'&amp;\'</code> bindings become <code>input()</code> and <code>output()</code> with the same names.',
         'Projection. Children of the tag are projected (<code>&lt;ng-content&gt;</code> on the left, <code>ng-transclude</code> on the right), but they stay owned by the framework that compiled them.',

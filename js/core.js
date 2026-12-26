@@ -38,7 +38,7 @@
   /* localStorage can throw (private mode, blocked storage): never let it break the page */
   AFG.store = {
     get(k, d) { try { const v = localStorage.getItem('afg.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('afg.' + k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+    set(k, v) { try { localStorage.setItem('afg.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
 
   /* Syntax highlighter: one regex per language, named groups become t-<group> classes */
